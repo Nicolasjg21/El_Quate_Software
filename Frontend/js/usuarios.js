@@ -401,6 +401,7 @@ const PERMISOS_SISTEMA = {
   "auditorias.consultar": { t: "Ver Panel, Analíticas y Auditoría", d: "Acceso al Panel Principal, a Ventas y Analíticas y al registro de Auditoría." },
   "inventario.gestionar": { t: "Administrar inventario y compras", d: "Crear y editar productos, categorías y proveedores; ajustar stock; registrar compras." },
   "cobros.gestionar":     { t: "Cobrar cuentas", d: "Registrar con qué pagó el cliente y emitir el comprobante de pago." },
+  "combos.gestionar":     { t: "Administrar combos", d: "Editar el nombre y el precio de los combos, y activarlos o desactivarlos. Venderlos no lo requiere." },
   "auditorias.modificar": { t: "Corregir registros de auditoría", d: "Solo desde la API: editar o borrar auditorías. No se recomienda otorgarlo." },
   "kardex.modificar":     { t: "Corregir movimientos de stock", d: "Solo desde la API: editar o borrar movimientos del Kardex." }
 };

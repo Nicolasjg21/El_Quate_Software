@@ -244,11 +244,15 @@
     <div class="modal-header">
       <div>
         <p class="modal-titulo">Agregar Productos</p>
-        <p class="modal-descripcion">Selecciona del inventario disponible. El stock se descuenta al confirmar.</p>
+        <p class="modal-descripcion">Selecciona del inventario disponible o un combo. El stock se descuenta al confirmar.</p>
       </div>
       <button class="modal-cerrar" data-cerrar="overlay-agregar-producto">&#10005;</button>
     </div>
     <div class="modal-cuerpo">
+      <div class="picker-pestanas" role="tablist">
+        <button class="filtro-btn filtro-btn--activo" type="button" role="tab" data-pestana-picker="productos">Productos</button>
+        <button class="filtro-btn" type="button" role="tab" data-pestana-picker="combos">Combos</button>
+      </div>
       <div class="buscador" style="width:100%;">
         <span class="buscador-icono" aria-hidden="true"><svg width="14" height="14" style="display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>
         <input type="text" id="buscar-producto-picker" placeholder="Buscar producto..." style="width:100%;">
@@ -257,6 +261,27 @@
     </div>
     <div class="modal-pie">
       <button class="btn btn--secundario" data-cerrar="overlay-agregar-producto">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana: Elegir las variantes de un combo -->
+<div class="overlay" id="overlay-combo">
+  <div class="modal modal--ancho" role="dialog" aria-modal="true" aria-labelledby="combo-titulo">
+    <div class="modal-header">
+      <div>
+        <p class="modal-titulo" id="combo-titulo">Combo</p>
+        <p class="modal-descripcion" id="combo-descripcion">Elija los productos de cada parte del combo.</p>
+      </div>
+      <button class="modal-cerrar" data-cerrar="overlay-combo" aria-label="Cerrar">&#10005;</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div id="combo-grupos" class="combo-grupos"></div>
+      <p class="campo-mensaje-error campo-mensaje-error--visible" id="combo-error" role="alert"></p>
+    </div>
+    <div class="modal-pie">
+      <button class="btn btn--secundario" data-cerrar="overlay-combo">Cancelar</button>
+      <button class="btn btn--primario" id="btn-confirmar-combo" type="button">Agregar combo</button>
     </div>
   </div>
 </div>

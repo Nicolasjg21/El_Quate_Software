@@ -11,6 +11,9 @@ namespace ElQuateDePatty.Context
 
         public DbSet<Auditorias> auditorias { get; set; }
         public DbSet<Categorias> categorias { get; set; }
+        public DbSet<Combos> combos { get; set; }
+        public DbSet<ComboGrupos> comboGrupos { get; set; }
+        public DbSet<ComboOpciones> comboOpciones { get; set; }
         public DbSet<Comprobantes> comprobantes { get; set; }
         public DbSet<Compras> compras { get; set; }
         public DbSet<Cuentas> cuentas { get; set; }
@@ -19,6 +22,7 @@ namespace ElQuateDePatty.Context
         public DbSet<Kardex> kardex { get; set; }
         public DbSet<Mesas> mesas { get; set; }
         public DbSet<MetodosPago> metodosPago { get; set; }
+        public DbSet<PedidoCombos> pedidoCombos { get; set; }
         public DbSet<Pedidos> pedidos { get; set; }
         public DbSet<Permisos> permisos { get; set; }
         public DbSet<Productos> productos { get; set; }
@@ -386,6 +390,89 @@ namespace ElQuateDePatty.Context
                 entity.HasOne(x => x.producto)
                     .WithMany(x => x.detallesPedidos)
                     .HasForeignKey(x => x.idProducto)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(x => x.idPedidoCombo)
+                    .HasColumnName("idPedidoCombo");
+
+                entity.HasOne(x => x.pedidoCombo)
+                    .WithMany(x => x.lineas)
+                    .HasForeignKey(x => x.idPedidoCombo)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
+
+            // =========================================================
+            // Combos (script 007)
+            // =========================================================
+
+            modelBuilder.Entity<Combos>(entity =>
+            {
+                entity.ToTable("Combos");
+                entity.HasKey(x => x.idCombo);
+                entity.Property(x => x.idCombo).HasColumnName("idCombo");
+                entity.Property(x => x.nombreCombo).HasColumnName("nombreCombo").HasMaxLength(150);
+                entity.Property(x => x.precioVenta).HasColumnName("precioVenta").HasPrecision(10, 2);
+                entity.Property(x => x.estado).HasColumnName("estado");
+                entity.HasIndex(x => x.nombreCombo).IsUnique().HasDatabaseName("UX_Combos_nombreCombo");
+            });
+
+            modelBuilder.Entity<ComboGrupos>(entity =>
+            {
+                entity.ToTable("ComboGrupos");
+                entity.HasKey(x => x.idGrupo);
+                entity.Property(x => x.idGrupo).HasColumnName("idGrupo");
+                entity.Property(x => x.idCombo).HasColumnName("idCombo");
+                entity.Property(x => x.nombreGrupo).HasColumnName("nombreGrupo").HasMaxLength(60);
+                entity.Property(x => x.cantidad).HasColumnName("cantidad");
+                entity.Property(x => x.permiteMezcla).HasColumnName("permiteMezcla");
+                entity.Property(x => x.orden).HasColumnName("orden");
+                entity.HasIndex(x => new { x.idCombo, x.nombreGrupo }).IsUnique().HasDatabaseName("UX_ComboGrupos_combo_nombre");
+
+                entity.HasOne(x => x.combo)
+                    .WithMany(x => x.grupos)
+                    .HasForeignKey(x => x.idCombo)
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<ComboOpciones>(entity =>
+            {
+                entity.ToTable("ComboOpciones");
+                entity.HasKey(x => new { x.idGrupo, x.idProducto });
+                entity.Property(x => x.idGrupo).HasColumnName("idGrupo");
+                entity.Property(x => x.idProducto).HasColumnName("idProducto");
+
+                entity.HasOne(x => x.grupo)
+                    .WithMany(x => x.opciones)
+                    .HasForeignKey(x => x.idGrupo)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(x => x.producto)
+                    .WithMany()
+                    .HasForeignKey(x => x.idProducto)
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<PedidoCombos>(entity =>
+            {
+                entity.ToTable("PedidoCombos");
+                entity.HasKey(x => x.idPedidoCombo);
+                entity.Property(x => x.idPedidoCombo).HasColumnName("idPedidoCombo");
+                entity.Property(x => x.idPedido).HasColumnName("idPedido");
+                entity.Property(x => x.idCombo).HasColumnName("idCombo");
+                entity.Property(x => x.nombreCombo).HasColumnName("nombreCombo").HasMaxLength(150);
+                entity.Property(x => x.precioCombo).HasColumnName("precioCombo").HasPrecision(10, 2);
+                entity.Property(x => x.fecha).HasColumnName("fecha");
+
+                entity.HasOne(x => x.pedido)
+                    .WithMany()
+                    .HasForeignKey(x => x.idPedido)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(x => x.combo)
+                    .WithMany()
+                    .HasForeignKey(x => x.idCombo)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 

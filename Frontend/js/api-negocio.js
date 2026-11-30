@@ -318,14 +318,15 @@
    * @returns {Promise<{cuenta:object, pedidos:Array, items:Array, comprobantes:Array}>}
    */
   async function cargarDetalle(mesa) {
-    const vacio = { cuenta: mesa.cuenta, pedidos: [], items: [], comprobantes: [] };
+    const vacio = { cuenta: mesa.cuenta, pedidos: [], items: [], comprobantes: [], combos: [] };
     if (!mesa.cuenta) return vacio;
  
     // Ambas consultas son independientes: se lanzan en paralelo. Pedidos/filtrar es POST de
     // solo lectura, por eso se marca como reintentable.
-    const [todos, detalles] = await Promise.all([
+    const [todos, detalles, combos] = await Promise.all([
       Api.solicitar("POST", "api/Pedidos/filtrar", { cuerpo: { numeroMesa: mesa.numero }, reintentable: true }),
-      Api.lista("api/DetallePedidos/GetDetallePedidos", { idCuenta: mesa.cuenta.idCuenta })
+      Api.lista("api/DetallePedidos/GetDetallePedidos", { idCuenta: mesa.cuenta.idCuenta }),
+      Api.lista("api/Combos/GetVendidos/" + mesa.cuenta.idCuenta)
     ]);
     const pedidos = (Array.isArray(todos) ? todos : []).filter((p) => p.idCuenta === mesa.cuenta.idCuenta);
     if (!pedidos.length) return vacio;
@@ -335,14 +336,25 @@
     return {
       cuenta: mesa.cuenta,
       pedidos,
-      items: detalles.filter((d) => ids.has(d.idPedido)).map((d) => ({
-        idDetalle: d.idDetalle, idPedido: d.idPedido, idProducto: d.idProducto,
-        cantidad: num(d.cantidad), precioUnitario: num(d.precioUnitario)
-      })),
-      comprobantes
+      items: detalles.filter((d) => ids.has(d.idPedido)).map(itemDeLinea),
+      comprobantes,
+      combos: combos.map(comboVendido)
     };
   }
  
+  /** Línea de la cuenta. idPedidoCombo es null en las ventas sueltas. */
+  function itemDeLinea(d) {
+    return {
+      idDetalle: d.idDetalle, idPedido: d.idPedido, idProducto: d.idProducto,
+      cantidad: num(d.cantidad), precioUnitario: num(d.precioUnitario),
+      idPedidoCombo: d.idPedidoCombo || null
+    };
+  }
+
+  function comboVendido(c) {
+    return { idPedidoCombo: c.idPedidoCombo, idCombo: c.idCombo, nombre: c.nombreCombo, precio: num(c.precioCombo) };
+  }
+
   function cuerpoMesa(mesa, estado) {
     return { idMesa: mesa.idMesa, numeroMesa: mesa.numero, estado };
   }
@@ -397,7 +409,8 @@
     const stock = await moverStock(producto.idProducto, -1, `Venta en Mesa ${mesa.numero}`);
     try {
       await asegurarCuentaYPedido(mesa, detalle);
-      const existente = detalle.items.find((i) => i.idProducto === producto.idProducto);
+      // Un producto suelto solo se suma a una línea suelta, nunca a una línea de combo.
+      const existente = detalle.items.find((i) => i.idProducto === producto.idProducto && !i.idPedidoCombo);
       if (existente) {
         await Api.put("api/DetallePedidos/PutDetallePedido", {
           idDetalle: existente.idDetalle, idPedido: existente.idPedido, idProducto: existente.idProducto,
@@ -410,7 +423,8 @@
           idPedido, idProducto: producto.idProducto, cantidad: 1, precioUnitario: producto.precio
         }));
         detalle.items.push({
-          idDetalle: d && d.idDetalle, idPedido, idProducto: producto.idProducto, cantidad: 1, precioUnitario: producto.precio
+          idDetalle: d && d.idDetalle, idPedido, idProducto: producto.idProducto, cantidad: 1, precioUnitario: producto.precio,
+          idPedidoCombo: null
         });
       }
       await Promise.all([
@@ -429,6 +443,7 @@
   async function cambiarCantidad(mesa, detalle, idDetalle, delta) {
     const item = detalle.items.find((i) => i.idDetalle === idDetalle);
     if (!item) throw falla(404, "La línea ya no existe.");
+    if (item.idPedidoCombo) throw falla(409, "Esta línea es parte de un combo. Para cambiarla, quite el combo completo.");
     let stock = null;
     if (delta > 0) stock = await moverStock(item.idProducto, -delta, `Venta en Mesa ${mesa.numero}`);
  
@@ -457,6 +472,7 @@
   async function quitarItem(mesa, detalle, idDetalle) {
     const item = detalle.items.find((i) => i.idDetalle === idDetalle);
     if (!item) throw falla(404, "La línea ya no existe.");
+    if (item.idPedidoCombo) throw falla(409, "Esta línea es parte de un combo. Para quitarla, quite el combo completo.");
     await Api.del("api/DetallePedidos/DeleteDetallePedido/" + idDetalle);
     detalle.items = detalle.items.filter((i) => i.idDetalle !== idDetalle);
     const stock = await moverStock(item.idProducto, item.cantidad, `Devolución desde Mesa ${mesa.numero}`);
@@ -556,6 +572,90 @@
     Api.auditar("Mesas", "DELETE", { numeroMesa: mesa.numero, estado: mesa.estadoTexto }, null);
   }
  
+  /* ==================== Combos ==================== */
+
+  /**
+   * Combos con sus grupos y opciones.
+   * @param {boolean} [soloActivos] true para vender (solo activos).
+   * @returns {Promise<Array<{idCombo, nombre, precio, activo, precioSuelto, grupos:Array<{idGrupo, nombre, cantidad, mezcla, opciones:Array<{idProducto, nombre, precio, activo}>}>}>>}
+   */
+  async function combos(soloActivos) {
+    const lista = await Api.lista("api/Combos/GetCombos", soloActivos ? { soloActivos: true } : undefined);
+    return lista.map((c) => ({
+      idCombo: c.idCombo, nombre: c.nombreCombo, precio: num(c.precioVenta), activo: !!c.estado,
+      precioSuelto: num(c.precioSuelto),
+      grupos: (c.grupos || []).map((g) => ({
+        idGrupo: g.idGrupo, nombre: g.nombreGrupo, cantidad: num(g.cantidad), mezcla: !!g.permiteMezcla,
+        opciones: (g.opciones || []).map((o) => ({ idProducto: o.idProducto, nombre: o.nombreProducto, precio: num(o.precioVenta), activo: !!o.activo }))
+      }))
+    }));
+  }
+
+  /**
+   * Indica si hay stock para armar el combo con el stock del catálogo local. Con mezcla, el stock
+   * sumado de las opciones debe cubrir la cantidad; sin mezcla, al menos una opción debe cubrirla.
+   * La comprobación definitiva la hace el servidor dentro de la transacción.
+   * @param {object} combo Resultado de combos().
+   * @param {Function} stockDe (idProducto) => stock.
+   */
+  function comboDisponible(combo, stockDe) {
+    return combo.grupos.every((g) => {
+      const activas = g.opciones.filter((o) => o.activo);
+      return g.mezcla
+        ? activas.reduce((a, o) => a + Math.max(0, stockDe(o.idProducto)), 0) >= g.cantidad
+        : activas.some((o) => stockDe(o.idProducto) >= g.cantidad);
+    });
+  }
+
+  /**
+   * Vende un combo en la mesa. El servidor valida la elección, descuenta todos los componentes y
+   * registra las líneas con el precio repartido, en una transacción: si falta uno, no se vende nada.
+   * @param {Array<{idGrupo:number, items:Array<{idProducto:number, cantidad:number}>}>} elecciones
+   * @returns {Promise<object>} Detalle actualizado; detalle.stocks = [{idProducto, stock}].
+   */
+  async function agregarCombo(mesa, detalle, combo, elecciones) {
+    await asegurarCuentaYPedido(mesa, detalle);
+    const r = datos(await Api.post("api/Combos/AgregarCombo", {
+      idPedido: detalle.pedidos[0].idPedido, idCombo: combo.idCombo, elecciones
+    }));
+    if (!r || !r.combo) throw falla(500, "El servidor no devolvió el combo agregado.");
+    detalle.items.push(...(r.lineas || []).map(itemDeLinea));
+    detalle.combos.push(comboVendido(r.combo));
+    detalle.cuenta.total = num(r.totalCuenta);
+    if (mesa.estado === "libre") { mesa.estado = "ocupada"; mesa.estadoTexto = ESTADO.mesaOcupada; }
+    detalle.stocks = r.stock || [];
+    return detalle;
+  }
+
+  /** Quita un combo de la mesa; el servidor devuelve todos sus componentes al inventario. */
+  async function quitarCombo(mesa, detalle, idPedidoCombo) {
+    const r = datos(await Api.post("api/Combos/QuitarCombo", { idPedidoCombo }));
+    detalle.items = detalle.items.filter((i) => i.idPedidoCombo !== idPedidoCombo);
+    detalle.combos = detalle.combos.filter((c) => c.idPedidoCombo !== idPedidoCombo);
+    if (r) detalle.cuenta.total = num(r.totalCuenta);
+    if (!detalle.items.length && mesa.estado !== "libre" && mesa.estado !== "inactiva") {
+      mesa.estado = "libre"; mesa.estadoTexto = ESTADO.mesaLibre;
+    }
+    detalle.stocks = (r && r.stock) || [];
+    return detalle;
+  }
+
+  /** Cambia nombre y precio; con grupos, reemplaza también la composición del combo. */
+  async function actualizarCombo(idCombo, nombreCombo, precioVenta, grupos) {
+    const cuerpo = { idCombo, nombreCombo, precioVenta };
+    if (grupos && grupos.length) cuerpo.grupos = grupos;
+    return datos(await Api.put("api/Combos/PutCombo", cuerpo));
+  }
+
+  /** Crea un combo: { nombreCombo, precioVenta, grupos:[{ nombreGrupo, cantidad, permiteMezcla, opciones:[idProducto] }] }. */
+  async function crearCombo(combo) {
+    return datos(await Api.post("api/Combos/PostCombo", combo));
+  }
+
+  async function cambiarEstadoCombo(idCombo, estado) {
+    return datos(await Api.put("api/Combos/CambiarEstado", { idCombo, estado }));
+  }
+
   /* ==================== Historial de órdenes ==================== */
  
   /** Identificador visible de una orden: ORD-000123 (se basa en idCuenta). */
@@ -761,6 +861,7 @@
     productos, categorias, proveedores, metodosPago, crearCategoria, actualizarCategoria, eliminarCategoria, crearMetodoPago,
     ajustarStock, crearProducto, actualizarProducto, eliminarProducto,
     cargarMesas, sincronizarEstadosMesas, cargarDetalle, agregarProducto, cambiarCantidad, quitarItem,
+    combos, comboDisponible, agregarCombo, quitarCombo, actualizarCombo, cambiarEstadoCombo, crearCombo,
     confirmarPago, reabrirCuenta, cobrar, crearMesa, eliminarMesa, retirarMesa, reactivarMesa,
     ordenesPagadas, ordenesConItems, itemsOrden, listarCompras, crearCompra,
     ventas, consumoPeriodo

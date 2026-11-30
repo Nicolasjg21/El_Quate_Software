@@ -6,6 +6,9 @@
  *   - Mesero y caja agregan o quitan productos y cierran la cuenta.
  *   - El cobro requiere "cobros.gestionar": muestra la vista previa del comprobante, registra con qué
  *     pagó el cliente y emite el comprobante para imprimir.
+ *   - Combos: se agregan desde la pestaña "Combos" del selector, eligiendo las variantes de cada grupo.
+ *     El servidor descuenta todos los componentes en una transacción; sus líneas no se editan sueltas:
+ *     se quita el combo completo.
  *   - Crear, eliminar, retirar y reactivar mesas requiere "seguridad.gestionar".
  *     Una mesa con cuentas asociadas no puede eliminarse; en su lugar se retira (estado Inactiva).
  * @requires api-negocio.js, comprobante.js, data.js, auth.js
@@ -18,6 +21,11 @@ let catalogo = [];
 let mesaSeleccionada = null;
 let detalle = null;
 
+/** Combos activos para vender, pestaña activa del selector y combo cuyas variantes se están eligiendo. */
+let combosVenta = [];
+let pestanaPicker = "productos";
+let comboEnEleccion = null;
+
 /** Evita ejecutar dos operaciones a la vez por clics repetidos. */
 let ocupado = false;
 
@@ -26,9 +34,10 @@ const $ = (id) => document.getElementById(id);
 document.addEventListener("DOMContentLoaded", () => {
   $("fecha-actual").textContent = fechaHoy();
 
-  document.querySelectorAll(".filtro-btn").forEach(btn => {
+  // Solo los filtros del salón (data-filtro): las pestañas del selector usan el mismo estilo pero no son filtros.
+  document.querySelectorAll(".filtro-btn[data-filtro]").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("filtro-btn--activo"));
+      document.querySelectorAll(".filtro-btn[data-filtro]").forEach(b => b.classList.remove("filtro-btn--activo"));
       btn.classList.add("filtro-btn--activo");
       filtroActual = btn.dataset.filtro;
       renderMesas();
@@ -45,7 +54,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("btn-volver-mesas").addEventListener("click", volverAMesas);
   $("btn-agregar-productos").addEventListener("click", abrirPicker);
-  $("buscar-producto-picker").addEventListener("input", (e) => renderPickerProductos(e.target.value));
+  $("buscar-producto-picker").addEventListener("input", (e) => renderPicker(e.target.value));
+  document.querySelectorAll("[data-pestana-picker]").forEach(btn => {
+    btn.addEventListener("click", () => cambiarPestanaPicker(btn.dataset.pestanaPicker));
+  });
+  $("btn-confirmar-combo").addEventListener("click", confirmarCombo);
+  $("combo-grupos").addEventListener("input", actualizarAyudasCombo);
+  $("combo-grupos").addEventListener("change", actualizarAyudasCombo);
 
   $("btn-confirmar-pago").addEventListener("click", confirmarPago);
   $("btn-marcar-pagada").addEventListener("click", abrirCobro);
@@ -149,6 +164,12 @@ function renderMesas() {
   $("conteo-libres").innerHTML = `${conteo.libre} <small>/ ${total}</small>`;
   $("conteo-cerrando").innerHTML = `${conteo.cerrando} <small>/ ${total}</small>`;
 
+  // Defensa: un filtro desconocido (por ejemplo, de una versión anterior en caché) vuelve a "todas".
+  if (!["todas", "libre", "ocupada", "cerrando"].includes(filtroActual)) {
+    filtroActual = "todas";
+    document.querySelectorAll(".filtro-btn[data-filtro]").forEach(b =>
+      b.classList.toggle("filtro-btn--activo", b.dataset.filtro === "todas"));
+  }
   const visibles = enSalon.filter(m => filtroActual === "todas" || m.estado === filtroActual);
   const grid = $("mesas-grid");
   grid.innerHTML = "";
@@ -259,7 +280,7 @@ async function abrirDetalle(idMesa) {
   if (!mesaSeleccionada) return;
   $("vista-mesas").style.display = "none";
   $("vista-detalle").style.display = "block";
-  detalle = { cuenta: mesaSeleccionada.cuenta, pedidos: [], items: [], comprobantes: [] };
+  detalle = { cuenta: mesaSeleccionada.cuenta, pedidos: [], items: [], comprobantes: [], combos: [] };
   $("detalle-titulo").textContent = `Mesa ${mesaSeleccionada.numero}`;
   $("detalle-meta").textContent = "Cargando cuenta...";
   $("detalle-items").innerHTML = "";
@@ -309,7 +330,7 @@ function renderDetalle() {
     vacio.style.display = "block";
   } else {
     vacio.style.display = "none";
-    cuerpo.innerHTML = detalle.items.map(i => `
+    cuerpo.innerHTML = detalle.items.filter(i => !i.idPedidoCombo).map(i => `
       <tr>
         <td>${esc(nombreProducto(i.idProducto))}</td>
         <td class="col-centro">
@@ -322,7 +343,7 @@ function renderDetalle() {
         <td class="col-derecha">${formatoCOP(i.precioUnitario)}</td>
         <td class="col-derecha">${formatoCOP(i.cantidad * i.precioUnitario)}</td>
         <td class="col-centro"><button class="btn-quitar" data-accion="quitar" data-id="${i.idDetalle}" ${cerrando ? "disabled" : ""}>&#10005;</button></td>
-      </tr>`).join("");
+      </tr>`).join("") + combosDeLaCuenta().map(c => filasCombo(c, cerrando)).join("");
   }
 
   $("detalle-base").textContent = formatoCOP(t.base);
@@ -344,9 +365,63 @@ function renderDetalle() {
   $("btn-eliminar-mesa").hidden = !(Auth.tiene("mesas.gestionar") && mesa.estado === "libre" && !conConsumo);
 }
 
+/**
+ * Combos vendidos en la cuenta con sus líneas. Si una línea apunta a un combo que no vino en la lista
+ * (por ejemplo, por una carga incompleta), se agrupa igual para no perderla de vista.
+ */
+function combosDeLaCuenta() {
+  if (!detalle) return [];
+  const lista = (detalle.combos || []).map(c => Object.assign({}, c, { lineas: [] }));
+  detalle.items.filter(i => i.idPedidoCombo).forEach(i => {
+    let c = lista.find(x => x.idPedidoCombo === i.idPedidoCombo);
+    if (!c) {
+      c = { idPedidoCombo: i.idPedidoCombo, nombre: "Combo", precio: 0, lineas: [] };
+      lista.push(c);
+    }
+    c.lineas.push(i);
+  });
+  lista.forEach(c => { if (!c.precio) c.precio = c.lineas.reduce((a, l) => a + l.cantidad * l.precioUnitario, 0); });
+  return lista.filter(c => c.lineas.length);
+}
+
+/** Composición legible de un combo vendido: "6× Poker, 1× Todo Rico". */
+const composicionCombo = (c) => c.lineas
+  .reduce((acc, l) => {
+    const previo = acc.find(x => x.idProducto === l.idProducto);
+    if (previo) previo.cantidad += l.cantidad; else acc.push({ idProducto: l.idProducto, cantidad: l.cantidad });
+    return acc;
+  }, [])
+  .map(x => `${x.cantidad}× ${nombreProducto(x.idProducto)}`)
+  .join(", ");
+
+/** Fila del combo (con su precio y el botón para quitarlo) y, debajo, sus productos. */
+function filasCombo(c, cerrando) {
+  const cabecera = `
+      <tr class="fila-combo">
+        <td><span class="fila-combo-etiqueta">Combo</span>${esc(c.nombre)}</td>
+        <td class="col-centro">1</td>
+        <td class="col-derecha">${formatoCOP(c.precio)}</td>
+        <td class="col-derecha">${formatoCOP(c.precio)}</td>
+        <td class="col-centro"><button class="btn-quitar" data-accion="quitar-combo" data-id="${c.idPedidoCombo}" title="Quitar el combo completo" ${cerrando ? "disabled" : ""}>&#10005;</button></td>
+      </tr>`;
+  const productos = c.lineas.reduce((acc, l) => {
+    const previo = acc.find(x => x.idProducto === l.idProducto);
+    if (previo) previo.cantidad += l.cantidad; else acc.push({ idProducto: l.idProducto, cantidad: l.cantidad });
+    return acc;
+  }, []).map(x => `
+      <tr class="fila-componente">
+        <td>${esc(nombreProducto(x.idProducto))}</td>
+        <td class="col-centro">${x.cantidad}</td>
+        <td class="col-derecha" colspan="2">incluido</td>
+        <td></td>
+      </tr>`).join("");
+  return cabecera + productos;
+}
+
 /** Acciones de cada línea: sumar, restar o quitar (esta última pide confirmación). */
 async function manejarAccionItem(accion, idDetalle) {
   const mesa = mesaSeleccionada;
+  if (accion === "quitar-combo") return quitarComboDeMesa(idDetalle);
   if (accion === "quitar") {
     const it = detalle && detalle.items.find(i => i.idDetalle === idDetalle);
     const ok = await Confirmar.pedir({
@@ -367,6 +442,32 @@ async function manejarAccionItem(accion, idDetalle) {
   }
 }
 
+/** Quita un combo completo (pide confirmación); el servidor devuelve todos sus productos al inventario. */
+async function quitarComboDeMesa(idPedidoCombo) {
+  const c = combosDeLaCuenta().find(x => x.idPedidoCombo === idPedidoCombo);
+  const confirmado = await Confirmar.pedir({
+    titulo: "Quitar combo",
+    mensaje: "¿Desea quitar el combo <strong>" + esc(c ? c.nombre : "") + "</strong> de la cuenta? Todos sus productos volverán al inventario.",
+    textoConfirmar: "Sí, quitar", peligro: true
+  });
+  if (!confirmado) return;
+  const ok = await ejecutar(() => Negocio.quitarCombo(mesaSeleccionada, detalle, idPedidoCombo), "No fue posible quitar el combo.");
+  if (ok) {
+    aplicarStocks();
+    renderDetalle();
+    mostrarToast("Combo quitado. Sus productos volvieron al inventario");
+  }
+}
+
+/** Actualiza en el catálogo local el stock de varios productos (detalle.stocks, tras un combo). */
+function aplicarStocks() {
+  ((detalle && detalle.stocks) || []).forEach(s => {
+    const p = catalogo.find(x => x.idProducto === s.idProducto);
+    if (p) { p.stock = s.stock; p.stockBajo = s.stock <= p.stockMinimo; }
+  });
+  if (detalle) detalle.stocks = [];
+}
+
 /**
  * Actualiza en el catálogo local el stock que dejó la última operación (detalle.stock),
  * sin volver a descargar el catálogo completo.
@@ -384,10 +485,195 @@ async function abrirPicker() {
   $("lista-productos-picker").innerHTML = `<p class="picker-vacio">Cargando productos...</p>`;
   abrirModal("overlay-agregar-producto");
   try {
-    catalogo = await Negocio.productos();
-    renderPickerProductos("");
+    const [productos, combos] = await Promise.all([
+      Negocio.productos(),
+      Negocio.combos(true).catch(() => null)   // sin combos se sigue pudiendo vender productos sueltos
+    ]);
+    catalogo = productos;
+    combosVenta = combos || [];
+    renderPicker("");
   } catch (err) {
     $("lista-productos-picker").innerHTML = `<p class="picker-vacio">${esc(Api.mensajeError(err, "No fue posible cargar los productos."))}</p>`;
+  }
+}
+
+function cambiarPestanaPicker(pestana) {
+  pestanaPicker = pestana === "combos" ? "combos" : "productos";
+  document.querySelectorAll("[data-pestana-picker]").forEach(b =>
+    b.classList.toggle("filtro-btn--activo", b.dataset.pestanaPicker === pestanaPicker));
+  $("buscar-producto-picker").placeholder = pestanaPicker === "combos" ? "Buscar combo..." : "Buscar producto...";
+  renderPicker($("buscar-producto-picker").value);
+}
+
+function renderPicker(filtroTexto) {
+  if (pestanaPicker === "combos") renderPickerCombos(filtroTexto);
+  else renderPickerProductos(filtroTexto);
+}
+
+/** Texto de la composición de un combo: "6 × Poker + 1 × Pasabocas (Todo Rico...)". */
+function composicionDeCombo(combo) {
+  return combo.grupos.map(g => {
+    const activas = g.opciones.filter(o => o.activo);
+    const que = activas.length === 1 ? activas[0].nombre : `${g.nombre} (${activas.length} opciones${g.mezcla ? ", se pueden mezclar" : ""})`;
+    return `${g.cantidad} × ${que}`;
+  }).join(" + ");
+}
+
+/** Lista de combos activos; los que no se pueden armar con el stock actual no se pueden agregar. */
+function renderPickerCombos(filtroTexto) {
+  const texto = Negocio.norm(filtroTexto);
+  const lista = $("lista-productos-picker");
+  const filtrados = combosVenta
+    .filter(c => Negocio.norm(c.nombre).includes(texto))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+  if (filtrados.length === 0) {
+    lista.innerHTML = `<p class="picker-vacio">${combosVenta.length ? "No se encontraron combos." : "No hay combos activos."}</p>`;
+    return;
+  }
+
+  lista.innerHTML = filtrados.map(c => {
+    const disponible = Negocio.comboDisponible(c, stockProducto);
+    const ahorro = c.precioSuelto - c.precio;
+    return `
+      <div class="picker-item">
+        <div class="picker-item-info">
+          <p class="picker-item-nombre">${esc(c.nombre)}</p>
+          <p class="picker-item-meta ${disponible ? "" : "picker-item-meta--bajo"}">${formatoCOP(c.precio)}${ahorro > 0 ? ` · <span class="picker-item-ahorro">ahorra ${formatoCOP(ahorro)}</span>` : ""}${disponible ? "" : " · Sin stock suficiente"}</p>
+          <p class="picker-item-composicion">${esc(composicionDeCombo(c))}</p>
+        </div>
+        <div class="picker-item-acciones">
+          <button class="btn btn--primario" data-agregar-combo="${c.idCombo}" ${disponible ? "" : "disabled"}>${disponible ? "+ Agregar" : "Sin stock"}</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  lista.querySelectorAll("[data-agregar-combo]").forEach(btn => {
+    btn.addEventListener("click", () => elegirCombo(Number(btn.dataset.agregarCombo)));
+  });
+}
+
+/**
+ * Si cada grupo tiene un solo producto, el combo se agrega de una vez; si hay variantes,
+ * se abre la ventana para elegirlas.
+ */
+function elegirCombo(idCombo) {
+  const combo = combosVenta.find(c => c.idCombo === idCombo);
+  if (!combo) return;
+  const fijo = combo.grupos.every(g => g.opciones.filter(o => o.activo).length === 1);
+  if (fijo) {
+    const elecciones = combo.grupos.map(g => ({
+      idGrupo: g.idGrupo,
+      items: [{ idProducto: g.opciones.find(o => o.activo).idProducto, cantidad: g.cantidad }]
+    }));
+    agregarComboAMesa(combo, elecciones);
+    return;
+  }
+  comboEnEleccion = combo;
+  $("combo-titulo").textContent = combo.nombre;
+  $("combo-descripcion").textContent = `${formatoCOP(combo.precio)} · Elija los productos de cada parte del combo.`;
+  $("combo-error").textContent = "";
+  $("combo-grupos").innerHTML = combo.grupos.map(htmlGrupoCombo).join("");
+  actualizarAyudasCombo();
+  abrirModal("overlay-combo");
+}
+
+/** Controles de un grupo: texto fijo (una opción), botones de opción (sin mezcla) o cantidades (con mezcla). */
+function htmlGrupoCombo(g) {
+  const opciones = g.opciones.filter(o => o.activo);
+  const titulo = `<p class="combo-grupo-titulo">${esc(g.nombre)} · ${g.cantidad} ${g.cantidad === 1 ? "unidad" : "unidades"}</p>`;
+
+  if (opciones.length === 1) {
+    const o = opciones[0];
+    return `<div class="combo-grupo" data-grupo="${g.idGrupo}" data-tipo="fijo" data-cantidad="${g.cantidad}">
+      ${titulo}<p class="combo-grupo-ayuda">Incluye ${g.cantidad} × ${esc(o.nombre)} (stock: ${stockProducto(o.idProducto)})</p>
+      <input type="hidden" data-fijo="${o.idProducto}"></div>`;
+  }
+
+  if (!g.mezcla) {
+    const primera = opciones.find(o => stockProducto(o.idProducto) >= g.cantidad);
+    return `<div class="combo-grupo" data-grupo="${g.idGrupo}" data-tipo="uno" data-cantidad="${g.cantidad}">
+      ${titulo}<p class="combo-grupo-ayuda">Elija uno: las ${g.cantidad} unidades serán del mismo producto.</p>
+      ${opciones.map(o => {
+        const stock = stockProducto(o.idProducto);
+        const alcanza = stock >= g.cantidad;
+        return `<div class="combo-opcion ${alcanza ? "" : "combo-opcion--sin-stock"}">
+          <label><input type="radio" name="combo-grupo-${g.idGrupo}" value="${o.idProducto}" ${alcanza ? "" : "disabled"} ${primera && primera.idProducto === o.idProducto ? "checked" : ""}> ${esc(o.nombre)}</label>
+          <span class="combo-opcion-stock">Stock: ${stock}</span></div>`;
+      }).join("")}</div>`;
+  }
+
+  // Con mezcla: cantidades por producto que deben sumar la cantidad del grupo. Se precargan con lo que haya.
+  let porAsignar = g.cantidad;
+  return `<div class="combo-grupo" data-grupo="${g.idGrupo}" data-tipo="mezcla" data-cantidad="${g.cantidad}">
+      ${titulo}<p class="combo-grupo-ayuda" data-ayuda>Reparta las ${g.cantidad} unidades entre los productos.</p>
+      ${opciones.map(o => {
+        const stock = Math.max(0, stockProducto(o.idProducto));
+        const inicial = Math.min(stock, porAsignar);
+        porAsignar -= inicial;
+        return `<div class="combo-opcion ${stock > 0 ? "" : "combo-opcion--sin-stock"}">
+          <label for="combo-cant-${g.idGrupo}-${o.idProducto}">${esc(o.nombre)} <span class="combo-opcion-stock">(stock: ${stock})</span></label>
+          <input type="number" id="combo-cant-${g.idGrupo}-${o.idProducto}" min="0" max="${Math.min(stock, g.cantidad)}" step="1" value="${inicial}" data-cantidad-producto="${o.idProducto}" ${stock > 0 ? "" : "disabled"}></div>`;
+      }).join("")}</div>`;
+}
+
+/** Lee lo elegido en la ventana. Devuelve { elecciones } o { error }. */
+function leerEleccionCombo() {
+  const elecciones = [];
+  for (const caja of $("combo-grupos").querySelectorAll(".combo-grupo")) {
+    const idGrupo = Number(caja.dataset.grupo);
+    const cantidad = Number(caja.dataset.cantidad);
+    const titulo = caja.querySelector(".combo-grupo-titulo").textContent;
+    if (caja.dataset.tipo === "fijo") {
+      elecciones.push({ idGrupo, items: [{ idProducto: Number(caja.querySelector("[data-fijo]").dataset.fijo), cantidad }] });
+    } else if (caja.dataset.tipo === "uno") {
+      const marcado = caja.querySelector("input[type=radio]:checked");
+      if (!marcado) return { error: `Elija un producto en "${titulo}".` };
+      elecciones.push({ idGrupo, items: [{ idProducto: Number(marcado.value), cantidad }] });
+    } else {
+      const items = [...caja.querySelectorAll("[data-cantidad-producto]")]
+        .map(i => ({ idProducto: Number(i.dataset.cantidadProducto), cantidad: Math.floor(Number(i.value) || 0) }))
+        .filter(i => i.cantidad > 0);
+      const suma = items.reduce((a, i) => a + i.cantidad, 0);
+      if (suma !== cantidad) return { error: `En "${titulo}" deben quedar ${cantidad} unidades (van ${suma}).` };
+      elecciones.push({ idGrupo, items });
+    }
+  }
+  return { elecciones };
+}
+
+/** Muestra cuántas unidades van en cada grupo con mezcla. */
+function actualizarAyudasCombo() {
+  $("combo-grupos").querySelectorAll('.combo-grupo[data-tipo="mezcla"]').forEach(caja => {
+    const cantidad = Number(caja.dataset.cantidad);
+    const suma = [...caja.querySelectorAll("[data-cantidad-producto]")].reduce((a, i) => a + Math.max(0, Math.floor(Number(i.value) || 0)), 0);
+    const ayuda = caja.querySelector("[data-ayuda]");
+    ayuda.textContent = suma === cantidad ? `Listo: ${suma} de ${cantidad} unidades.` : `Van ${suma} de ${cantidad} unidades.`;
+    ayuda.classList.toggle("combo-grupo-ayuda--ok", suma === cantidad);
+    ayuda.classList.toggle("combo-grupo-ayuda--error", suma !== cantidad);
+  });
+}
+
+function confirmarCombo() {
+  if (!comboEnEleccion) return;
+  const r = leerEleccionCombo();
+  if (r.error) { $("combo-error").textContent = r.error; return; }
+  $("combo-error").textContent = "";
+  agregarComboAMesa(comboEnEleccion, r.elecciones);
+}
+
+async function agregarComboAMesa(combo, elecciones) {
+  const ok = await ejecutar(
+    () => Negocio.agregarCombo(mesaSeleccionada, detalle, combo, elecciones),
+    "No fue posible agregar el combo."
+  );
+  if (ok) {
+    comboEnEleccion = null;
+    cerrarModal("overlay-combo");
+    aplicarStocks();
+    renderDetalle();
+    renderPicker($("buscar-producto-picker").value);
+    mostrarToast(`Combo agregado: ${combo.nombre}`);
   }
 }
 
@@ -434,7 +720,7 @@ async function agregarProductoAMesa(idProducto) {
   if (ok) {
     aplicarStock();
     renderDetalle();
-    renderPickerProductos($("buscar-producto-picker").value);
+    renderPicker($("buscar-producto-picker").value);
   }
 }
 
@@ -497,7 +783,9 @@ function datosComprobante(extra) {
     apertura: detalle.cuenta && detalle.cuenta.fechaApertura,
     cierre: null,
     metodo: "",
-    items: detalle.items.map(i => ({ nombre: nombreProducto(i.idProducto), cantidad: i.cantidad, precioUnitario: i.precioUnitario })),
+    items: detalle.items.filter(i => !i.idPedidoCombo)
+      .map(i => ({ nombre: nombreProducto(i.idProducto), cantidad: i.cantidad, precioUnitario: i.precioUnitario }))
+      .concat(combosDeLaCuenta().map(c => ({ nombre: "Combo · " + c.nombre, cantidad: 1, precioUnitario: c.precio, detalle: composicionCombo(c) }))),
     total: t.total, base: t.base, inc: t.inc, tasaInc: Negocio.INC
   }, extra || {});
 }

@@ -134,6 +134,7 @@
         </select>
         <div class="spacer"></div>
         <button class="btn btn--secundario" id="btn-categorias">Categorías</button>
+        <button class="btn btn--secundario" id="btn-combos">Combos</button>
         <button class="btn btn--primario" id="btn-nuevo-producto" hidden>+ Nuevo Producto</button>
       </div>
 
@@ -292,6 +293,79 @@
     </div>
     <div class="modal-pie">
       <button class="btn btn--secundario" data-cerrar="overlay-categorias">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana: Combos -->
+<div class="overlay" id="overlay-combos">
+  <div class="modal modal--ancho" role="dialog" aria-modal="true" aria-labelledby="titulo-combos" style="max-width:980px;">
+    <div class="modal-header">
+      <div>
+        <p class="modal-titulo" id="titulo-combos">Combos</p>
+        <p class="modal-descripcion" id="descripcion-combos">Combos de la carta. No tienen stock propio: al venderlos se descuentan sus productos.</p>
+      </div>
+      <button class="modal-cerrar" data-cerrar="overlay-combos" aria-label="Cerrar">&#10005;</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <div class="buscador" style="flex:1;">
+          <input type="text" id="buscar-combo" placeholder="Buscar combo..." style="width:100%;" autocomplete="off">
+        </div>
+        <button class="btn btn--primario" id="btn-nuevo-combo" type="button" hidden>+ Nuevo combo</button>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla tabla-combos">
+          <thead>
+            <tr>
+              <th>Combo</th>
+              <th>Composición</th>
+              <th class="col-derecha" style="width:110px;">Precio</th>
+              <th class="col-derecha" style="width:110px;">Por separado</th>
+              <th class="col-centro" style="width:90px;">Estado</th>
+              <th class="col-centro" id="th-acciones-combos" style="width:170px;" hidden>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-combos"></tbody>
+        </table>
+      </div>
+      <p class="modulo-subtitulo">"Por separado" es lo que costarían sus productos con la opción más barata de cada parte. Un combo nunca puede costar más que eso. Un combo con ventas no se borra: se desactiva.</p>
+    </div>
+    <div class="modal-pie">
+      <button class="btn btn--secundario" data-cerrar="overlay-combos">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana: Crear o editar un combo (nombre, precio y composición) -->
+<div class="overlay" id="overlay-combo-editor">
+  <div class="modal modal--ancho" role="dialog" aria-modal="true" aria-labelledby="titulo-combo-editor" style="max-width:820px;">
+    <div class="modal-header">
+      <div>
+        <p class="modal-titulo" id="titulo-combo-editor">Nuevo combo</p>
+        <p class="modal-descripcion">Cada parte del combo es un grupo: cuántas unidades lleva y entre qué productos se elige. Con "Se puede surtir", las unidades pueden ser de productos distintos (3 y 3, 5 y 1...).</p>
+      </div>
+      <button class="modal-cerrar" data-cerrar="overlay-combo-editor" aria-label="Cerrar">&#10005;</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div style="display:grid; grid-template-columns: 1fr 180px; gap:12px; margin-bottom:14px;">
+        <div class="campo">
+          <label for="combo-nombre">Nombre del combo *</label>
+          <input type="text" id="combo-nombre" maxlength="150" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="combo-precio">Precio (COP) *</label>
+          <input type="number" id="combo-precio" min="1" step="1">
+        </div>
+      </div>
+      <div id="combo-editor-grupos" class="combo-editor-grupos"></div>
+      <button class="btn btn--secundario" id="btn-agregar-grupo" type="button" style="margin-top:10px;">+ Agregar grupo</button>
+      <p class="modulo-subtitulo" id="combo-editor-resumen" style="margin-top:12px;"></p>
+      <p class="campo-mensaje-error campo-mensaje-error--visible" id="combo-editor-error" role="alert"></p>
+    </div>
+    <div class="modal-pie">
+      <button class="btn btn--secundario" data-cerrar="overlay-combo-editor">Cancelar</button>
+      <button class="btn btn--primario" id="btn-guardar-combo" type="button">Guardar combo</button>
     </div>
   </div>
 </div>

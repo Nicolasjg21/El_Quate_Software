@@ -304,4 +304,28 @@ public class DetallePedidosControllerCrudTests
 
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
+
+    // ---------- Líneas de combo: no se editan ni se borran sueltas ----------
+
+    [Fact]
+    public async Task PutDetallePedido_LineaDeCombo_Retorna409SinActualizar()
+    {
+        repoMock.Setup(r => r.GetDetallePedidosById(1)).ReturnsAsync(new DetallePedidos { idDetalle = 1, cantidad = 6, idPedidoCombo = 4 });
+
+        var resultado = await sut.PutDetallePedido(new DetallePedidoActualizarDTO { idDetalle = 1, idPedido = 1, idProducto = 1, precioUnitario = 5000m, cantidad = 7 });
+
+        resultado.Should().BeOfType<ConflictObjectResult>();
+        repoMock.Verify(r => r.PutDetallePedidos(It.IsAny<DetallePedidos>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteDetallePedido_LineaDeCombo_Retorna409SinEliminar()
+    {
+        repoMock.Setup(r => r.GetDetallePedidosById(1)).ReturnsAsync(new DetallePedidos { idDetalle = 1, cantidad = 6, idPedidoCombo = 4 });
+
+        var resultado = await sut.DeleteDetallePedido(1);
+
+        resultado.Should().BeOfType<ConflictObjectResult>();
+        repoMock.Verify(r => r.DeleteDetallePedidos(It.IsAny<DetallePedidos>()), Times.Never);
+    }
 }

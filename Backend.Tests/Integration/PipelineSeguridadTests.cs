@@ -215,6 +215,7 @@ public class PipelineSeguridadTests : IClassFixture<ApiFactory>
     [InlineData("/api/Productos/PostProductos")]
     [InlineData("/api/Comprobantes/PostComprobante")]
     [InlineData("/api/Cuentas/Cobrar")]
+    [InlineData("/api/Combos/PostCombo")]
     [InlineData("/api/MetodosPago/PostMetodosPago")]
     [InlineData("/api/Mesas/PostMesa")]
     public async Task UsuarioSinPermiso_EscrituraAdministrativa_Retorna403(string ruta)
@@ -251,6 +252,16 @@ public class PipelineSeguridadTests : IClassFixture<ApiFactory>
 
         // 400 (idCuenta e idMetodo en cero) y no 403: la autorización dejó pasar al cajero.
         (await Enviar(HttpMethod.Post, "/api/Cuentas/Cobrar", Token(cajero), new { })).StatusCode
+            .Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task UsuarioSinPermiso_VenderCombo_PasaLaAutorizacionYRetorna400()
+    {
+        var mesero = Sembrar();
+
+        // El mesero vende combos sin permiso adicional: 400 (datos vacíos) y no 403.
+        (await Enviar(HttpMethod.Post, "/api/Combos/AgregarCombo", Token(mesero), new { })).StatusCode
             .Should().Be(HttpStatusCode.BadRequest);
     }
 

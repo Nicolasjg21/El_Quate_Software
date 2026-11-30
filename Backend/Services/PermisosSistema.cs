@@ -27,5 +27,8 @@ namespace ElQuateDePatty.Services
 
         /// <summary>Crear, eliminar, renumerar, retirar y reactivar mesas. Ocuparlas y liberarlas no lo requiere.</summary>
         public const string mesasGestionar = "mesas.gestionar";
+
+        /// <summary>Crear combos, editar su nombre y precio, y activarlos o desactivarlos. Venderlos no lo requiere.</summary>
+        public const string combosGestionar = "combos.gestionar";
     }
 }

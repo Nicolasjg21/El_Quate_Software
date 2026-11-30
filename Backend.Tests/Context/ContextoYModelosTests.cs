@@ -25,6 +25,10 @@ public class ContextoYModelosTests
         { typeof(Auditorias), "Auditorias", new[] { "idAuditoria" } },
         { typeof(Categorias), "Categorias", new[] { "idCategoria" } },
         { typeof(Comprobantes), "Comprobantes", new[] { "idComprobante" } },
+        { typeof(Combos), "Combos", new[] { "idCombo" } },
+        { typeof(ComboGrupos), "ComboGrupos", new[] { "idGrupo" } },
+        { typeof(ComboOpciones), "ComboOpciones", new[] { "idGrupo", "idProducto" } },
+        { typeof(PedidoCombos), "PedidoCombos", new[] { "idPedidoCombo" } },
         { typeof(Compras), "Compras", new[] { "idCompra" } },
         { typeof(Cuentas), "Cuentas", new[] { "idCuenta" } },
         { typeof(DetalleCompras), "DetalleCompras", new[] { "idDetalleCompra" } },
@@ -43,9 +47,10 @@ public class ContextoYModelosTests
     };
 
     [Fact]
-    public void Contexto_Tiene18Entidades()
+    public void Contexto_Tiene22Entidades()
     {
-        Modelo().GetEntityTypes().Should().HaveCount(18);
+        // 18 originales + Combos, ComboGrupos, ComboOpciones y PedidoCombos (script 007).
+        Modelo().GetEntityTypes().Should().HaveCount(22);
     }
 
     [Theory]
@@ -97,6 +102,8 @@ public class ContextoYModelosTests
     [InlineData(typeof(Comprobantes), "total")]
     [InlineData(typeof(Comprobantes), "baseGravable")]
     [InlineData(typeof(Comprobantes), "impuesto")]
+    [InlineData(typeof(Combos), "precioVenta")]
+    [InlineData(typeof(PedidoCombos), "precioCombo")]
     [InlineData(typeof(DetalleCompras), "precioCompra")]
     [InlineData(typeof(DetallePedidos), "precioUnitario")]
     [InlineData(typeof(Productos), "precioVenta")]

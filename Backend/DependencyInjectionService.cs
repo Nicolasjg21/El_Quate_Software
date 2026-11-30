@@ -44,6 +44,7 @@ namespace ElQuateDePatty
             services.AddScoped<IAnaliticasRepository, AnaliticasRepository>();
             services.AddScoped<IAuditoriasRepository, AuditoriasRepository>();
             services.AddScoped<ICategoriasRepository, CategoriasRepository>();
+            services.AddScoped<ICombosRepository, CombosRepository>();
             services.AddScoped<IComprasRepository, ComprasRepository>();
             services.AddScoped<IComprobantesRepository, ComprobantesRepository>();
             services.AddScoped<ICuentasRepository, CuentasRepository>();

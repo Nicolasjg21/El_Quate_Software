@@ -3,6 +3,7 @@
  * @description Módulo Inventario: productos, stock y categorías.
  *   - Consulta: cualquier usuario autenticado.
  *   - Crear, editar, eliminar, ajustar stock y administrar categorías: requiere "inventario.gestionar".
+ *   - Combos: todos los consultan; editar nombre y precio, y activarlos o desactivarlos, requiere "combos.gestionar".
  *   - El ajuste manual de stock se registra como movimiento AJUSTE en Kardex.
  *   - Un producto con movimientos o ventas no puede eliminarse; se marca como Inactivo para que no se venda.
  *   Precios y costos en pesos colombianos (COP), sin centavos.
@@ -37,6 +38,16 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-crear-categoria").addEventListener("click", crearCategoriaDesdeModal);
   $("input-categoria-alta").addEventListener("keydown", (e) => { if (e.key === "Enter") crearCategoriaDesdeModal(); });
   $("tabla-categorias").addEventListener("click", manejarAccionCategoria);
+  $("btn-combos").addEventListener("click", abrirCombos);
+  $("buscar-combo").addEventListener("input", renderCombos);
+  $("tabla-combos").addEventListener("click", manejarAccionCombo);
+  $("btn-nuevo-combo").addEventListener("click", () => abrirEditorCombo(null));
+  $("btn-agregar-grupo").addEventListener("click", () => { gruposEditor.push(grupoVacio()); renderEditorGrupos(); });
+  $("btn-guardar-combo").addEventListener("click", guardarComboEditor);
+  $("combo-precio").addEventListener("input", renderResumenEditor);
+  $("combo-editor-grupos").addEventListener("input", manejarEdicionGrupo);
+  $("combo-editor-grupos").addEventListener("change", manejarEdicionGrupo);
+  $("combo-editor-grupos").addEventListener("click", manejarClicGrupo);
 
   document.querySelectorAll("[data-cerrar]").forEach((btn) => {
     btn.addEventListener("click", () => cerrarModal(btn.dataset.cerrar));
@@ -547,3 +558,250 @@ function manejarAccionCategoria(e) {
   else if (b.dataset.catGuardar) guardarNombreCategoria(Number(b.dataset.catGuardar));
   else if (b.dataset.catEliminar) eliminarCategoriaConfirmada(Number(b.dataset.catEliminar));
 }
+
+/* ==================== Combos ====================
+   Consulta para todos los usuarios; editar nombre y precio y activar o desactivar requiere "combos.gestionar".
+   El Backend rechaza (400) un precio mayor que lo que cuestan sus productos por separado. */
+let combosLista = [];
+let comboEditando = null;
+
+const puedeGestionarCombos = () => Auth.tiene("combos.gestionar");
+
+async function abrirCombos() {
+  comboEditando = null;
+  $("buscar-combo").value = "";
+  $("th-acciones-combos").hidden = !puedeGestionarCombos();
+  $("btn-nuevo-combo").hidden = !puedeGestionarCombos();
+  $("tabla-combos").innerHTML = `<tr><td colspan="6" class="col-centro">Cargando combos...</td></tr>`;
+  abrirModal("overlay-combos");
+  try {
+    combosLista = await Negocio.combos(false);
+    renderCombos();
+  } catch (err) {
+    $("tabla-combos").innerHTML = `<tr><td colspan="6" class="col-centro">${esc(Api.mensajeError(err, "No fue posible cargar los combos."))}</td></tr>`;
+  }
+}
+
+function composicionCombo(c) {
+  return c.grupos.map((g) => {
+    const nombres = g.opciones.map((o) => o.nombre);
+    const que = nombres.length === 1 ? nombres[0] : `${g.nombre}: ${nombres.join(" / ")}${g.mezcla ? " (se pueden mezclar)" : ""}`;
+    return `${g.cantidad} × ${que}`;
+  }).join(" + ");
+}
+
+function renderCombos() {
+  const gestiona = puedeGestionarCombos();
+  const texto = Negocio.norm($("buscar-combo").value);
+  const lista = combosLista
+    .filter((c) => Negocio.norm(c.nombre).includes(texto) || Negocio.norm(composicionCombo(c)).includes(texto))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const cuerpo = $("tabla-combos");
+  if (!lista.length) {
+    cuerpo.innerHTML = `<tr><td colspan="${gestiona ? 6 : 5}" class="col-centro">${combosLista.length ? "No se encontraron combos." : "Aún no hay combos."}</td></tr>`;
+    return;
+  }
+  cuerpo.innerHTML = lista.map((c) => {
+    const nombre = esc(c.nombre);
+    const precio = formatoCOP(c.precio);
+    const estado = c.activo
+      ? `<span style="color:var(--verde-texto); font-weight:600;">Activo</span>`
+      : `<span style="color:var(--texto-secundario);">Inactivo</span>`;
+    let acciones = "";
+    if (gestiona) {
+      acciones = `<td class="col-centro"><div class="acciones-categoria">
+             <button type="button" class="btn-fila" data-combo-editar="${c.idCombo}">Editar</button>
+             <button type="button" class="btn-fila ${c.activo ? "btn-fila--peligro" : ""}" data-combo-estado="${c.idCombo}">${c.activo ? "Desactivar" : "Activar"}</button></div></td>`;
+    }
+    return `<tr>
+      <td>${nombre}</td>
+      <td style="font-size:12px;">${esc(composicionCombo(c))}</td>
+      <td class="col-derecha">${precio}</td>
+      <td class="col-derecha">${formatoCOP(c.precioSuelto)}</td>
+      <td class="col-centro">${estado}</td>${acciones}</tr>`;
+  }).join("");
+}
+
+async function manejarAccionCombo(e) {
+  const btn = e.target.closest("button");
+  if (!btn || guardando) return;
+  if (btn.dataset.comboEditar) {
+    abrirEditorCombo(combosLista.find((x) => x.idCombo === Number(btn.dataset.comboEditar)) || null);
+    return;
+  }
+
+  if (btn.dataset.comboEstado) {
+    const id = Number(btn.dataset.comboEstado);
+    const c = combosLista.find((x) => x.idCombo === id);
+    if (!c) return;
+    await guardarCombo(() => Negocio.cambiarEstadoCombo(id, !c.activo), c.activo ? "Combo desactivado" : "Combo activado");
+  }
+}
+
+async function guardarCombo(operacion, textoOk) {
+  guardando = true;
+  try {
+    await operacion();
+    comboEditando = null;
+    combosLista = await Negocio.combos(false);
+    renderCombos();
+    mostrarToast(textoOk);
+  } catch (err) {
+    mostrarToast(Api.mensajeError(err, "No fue posible guardar el combo."), true);
+  } finally {
+    guardando = false;
+  }
+}
+
+/* ==================== Editor de combos ====================
+   Crea un combo o cambia su nombre, precio y composición (grupos, unidades, si se puede surtir y
+   productos que se pueden elegir). El Backend valida todo de nuevo (ReglasCombo). Las ventas
+   anteriores no cambian: guardan su nombre, precio y productos. */
+let gruposEditor = [];
+let comboEnEditor = null;
+
+const grupoVacio = () => ({ nombre: "", cantidad: 1, mezcla: false, opciones: [], buscar: "" });
+
+async function abrirEditorCombo(combo) {
+  comboEnEditor = combo;
+  $("titulo-combo-editor").textContent = combo ? "Editar combo" : "Nuevo combo";
+  $("combo-nombre").value = combo ? combo.nombre : "";
+  $("combo-precio").value = combo ? combo.precio : "";
+  $("combo-editor-error").textContent = "";
+  gruposEditor = combo
+    ? combo.grupos.map((g) => ({ nombre: g.nombre, cantidad: g.cantidad, mezcla: g.mezcla, opciones: g.opciones.map((o) => o.idProducto), buscar: "" }))
+    : [grupoVacio()];
+  if (!productos.length) {
+    try { productos = await Negocio.productos(); } catch (e) { /* el render muestra la lista vacía */ }
+  }
+  renderEditorGrupos();
+  abrirModal("overlay-combo-editor");
+  $("combo-nombre").focus();
+}
+
+const productoPorId = (id) => productos.find((p) => p.idProducto === id);
+
+/** Productos que coinciden con la búsqueda del grupo: primero los elegidos, luego los demás activos. */
+function candidatosGrupo(g) {
+  const texto = Negocio.norm(g.buscar || "");
+  const elegidos = g.opciones.map(productoPorId).filter(Boolean);
+  const otros = texto
+    ? productos.filter((p) => p.activo && !g.opciones.includes(p.idProducto) &&
+        (Negocio.norm(p.nombre).includes(texto) || Negocio.norm(p.categoria).includes(texto))).slice(0, 25)
+    : [];
+  return { elegidos, otros };
+}
+
+function renderEditorGrupos() {
+  $("combo-editor-grupos").innerHTML = gruposEditor.map((g, i) => {
+    const { elegidos, otros } = candidatosGrupo(g);
+    const fila = (p, marcado) => `
+      <label class="combo-editor-opcion">
+        <input type="checkbox" data-opcion="${p.idProducto}" data-grupo="${i}" ${marcado ? "checked" : ""}>
+        <span>${esc(p.nombre)}</span>
+        <span class="combo-editor-opcion-meta">${esc(p.categoria)} · ${formatoCOP(p.precio)}${p.activo ? "" : " · inactivo"}</span>
+      </label>`;
+    return `
+      <div class="combo-editor-grupo" data-indice="${i}">
+        <div class="combo-editor-grupo-cabecera">
+          <input type="text" maxlength="60" placeholder="Nombre del grupo (ej.: Cervezas)" value="${esc(g.nombre)}" data-campo="nombre" data-grupo="${i}">
+          <label class="combo-editor-cantidad">Unidades <input type="number" min="1" max="100" step="1" value="${g.cantidad}" data-campo="cantidad" data-grupo="${i}"></label>
+          <label class="combo-editor-mezcla"><input type="checkbox" data-campo="mezcla" data-grupo="${i}" ${g.mezcla ? "checked" : ""} ${g.cantidad < 2 ? "disabled" : ""}> Se puede surtir</label>
+          <button type="button" class="btn-fila btn-fila--peligro" data-quitar-grupo="${i}" ${gruposEditor.length === 1 ? "disabled" : ""}>Quitar</button>
+        </div>
+        <p class="combo-editor-ayuda">${g.opciones.length ? `${g.opciones.length} producto(s) para elegir` : "Agregue al menos un producto"}</p>
+        <div class="combo-editor-opciones">${elegidos.map((p) => fila(p, true)).join("")}</div>
+        <input type="text" class="combo-editor-buscar" placeholder="Buscar producto o categoría para agregar..." value="${esc(g.buscar || "")}" data-campo="buscar" data-grupo="${i}">
+        <div class="combo-editor-opciones">${otros.map((p) => fila(p, false)).join("")}</div>
+      </div>`;
+  }).join("");
+  renderResumenEditor();
+}
+
+/** Precio por separado (opción más barata de cada grupo) frente al precio del combo. */
+function renderResumenEditor() {
+  const suelto = gruposEditor.reduce((total, g) => {
+    const precios = g.opciones.map(productoPorId).filter(Boolean).map((p) => p.precio);
+    return total + (precios.length ? g.cantidad * Math.min(...precios) : 0);
+  }, 0);
+  const precio = Number($("combo-precio").value) || 0;
+  const r = $("combo-editor-resumen");
+  if (!suelto) { r.textContent = ""; return; }
+  r.innerHTML = precio > suelto
+    ? `<span style="color:var(--rojo-texto); font-weight:600;">Por separado cuesta ${formatoCOP(suelto)}: el combo no puede costar más.</span>`
+    : `Por separado cuesta ${formatoCOP(suelto)}${precio ? ` · el cliente ahorra ${formatoCOP(suelto - precio)}` : ""}.`;
+}
+
+function manejarEdicionGrupo(e) {
+  const el = e.target;
+  const i = Number(el.dataset.grupo);
+  const g = gruposEditor[i];
+  if (!g) return;
+  if (el.dataset.opcion) {
+    const id = Number(el.dataset.opcion);
+    if (e.type !== "change") return;
+    g.opciones = el.checked ? [...new Set([...g.opciones, id])] : g.opciones.filter((x) => x !== id);
+    renderEditorGrupos();
+    return;
+  }
+  const campo = el.dataset.campo;
+  if (campo === "nombre") g.nombre = el.value;
+  if (campo === "cantidad") {
+    g.cantidad = Math.max(1, Math.floor(Number(el.value) || 1));
+    if (g.cantidad < 2) g.mezcla = false;
+    if (e.type === "change") renderEditorGrupos(); else renderResumenEditor();
+  }
+  if (campo === "mezcla") g.mezcla = el.checked;
+  if (campo === "buscar" && e.type === "input") {
+    g.buscar = el.value;
+    const pos = el.selectionStart;
+    renderEditorGrupos();
+    const nuevo = $("combo-editor-grupos").querySelector(`[data-campo="buscar"][data-grupo="${i}"]`);
+    if (nuevo) { nuevo.focus(); nuevo.setSelectionRange(pos, pos); }
+  }
+}
+
+function manejarClicGrupo(e) {
+  const btn = e.target.closest("[data-quitar-grupo]");
+  if (!btn) return;
+  gruposEditor.splice(Number(btn.dataset.quitarGrupo), 1);
+  renderEditorGrupos();
+}
+
+async function guardarComboEditor() {
+  if (guardando) return;
+  const nombre = $("combo-nombre").value.trim();
+  const precio = Number($("combo-precio").value);
+  const error = (m) => { $("combo-editor-error").textContent = m; };
+
+  if (!nombre) return error("Escriba el nombre del combo.");
+  if (!Number.isInteger(precio) || precio <= 0) return error("El precio debe ser un número entero de pesos mayor que cero.");
+  const nombres = new Set();
+  for (const g of gruposEditor) {
+    const n = g.nombre.trim();
+    if (!n) return error("Cada grupo necesita un nombre (por ejemplo, Cervezas o Pasabocas).");
+    if (nombres.has(n.toLowerCase())) return error(`Hay dos grupos llamados "${n}".`);
+    nombres.add(n.toLowerCase());
+    if (!g.opciones.length) return error(`El grupo "${n}" no tiene productos para elegir.`);
+  }
+  error("");
+
+  const grupos = gruposEditor.map((g) => ({
+    nombreGrupo: g.nombre.trim(), cantidad: g.cantidad, permiteMezcla: g.cantidad > 1 && g.mezcla, opciones: g.opciones
+  }));
+
+  guardando = true;
+  try {
+    if (comboEnEditor) await Negocio.actualizarCombo(comboEnEditor.idCombo, nombre, precio, grupos);
+    else await Negocio.crearCombo({ nombreCombo: nombre, precioVenta: precio, grupos });
+    cerrarModal("overlay-combo-editor");
+    combosLista = await Negocio.combos(false);
+    renderCombos();
+    mostrarToast(comboEnEditor ? "Combo actualizado" : "Combo creado");
+  } catch (err) {
+    error(Api.mensajeError(err, "No fue posible guardar el combo."));
+  } finally {
+    guardando = false;
+  }
+}
+

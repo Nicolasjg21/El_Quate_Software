@@ -13,7 +13,7 @@
  *     mesa, atendio, cobro,   textos
  *     apertura, cierre,       fechas (ISO o Date); cierre es null en la vista previa
  *     metodo,                 método con el que pagó el cliente
- *     items,                  [{ nombre, cantidad, precioUnitario }]
+ *     items,                  [{ nombre, cantidad, precioUnitario, detalle? }] (detalle: composición de un combo)
  *     total, base, inc, tasaInc   total = suma de precios de carta (INC incluido); base + inc = total
  *   }
  */
@@ -41,7 +41,7 @@
   function html(d) {
     const filas = (d.items || []).map((i) => `
       <tr>
-        <td>${esc(i.nombre)}</td>
+        <td>${esc(i.nombre)}${i.detalle ? `<br><span class="cpb-detalle">${esc(i.detalle)}</span>` : ""}</td>
         <td class="cpb-centro">${esc(i.cantidad)}</td>
         <td class="cpb-derecha">${formatoCOP(i.precioUnitario)}</td>
         <td class="cpb-derecha">${formatoCOP(i.cantidad * i.precioUnitario)}</td>

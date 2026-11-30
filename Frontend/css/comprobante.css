@@ -74,3 +74,6 @@
 
 /* Desglose del INC, que va incluido en el total (no se suma). */
 .cpb-desglose { font-size: 12px; color: var(--texto-secundario, #5c6366); }
+
+/* Composición de un combo, debajo de su nombre */
+.cpb-detalle { font-size: 10px; color: #6b7280; font-weight: 400; }

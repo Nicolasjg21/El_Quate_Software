@@ -23,7 +23,12 @@ namespace ElQuateDePatty.Models
         [Precision(10, 2)]
         public decimal precioUnitario { get; set; }
 
+        /// <summary>Combo vendido al que pertenece la línea; null en las ventas sueltas.</summary>
+        public int? idPedidoCombo { get; set; }
+
         public Pedidos pedido { get; set; } = null!;
+
+        public PedidoCombos? pedidoCombo { get; set; }
 
         public Productos producto { get; set; } = null!;
     }

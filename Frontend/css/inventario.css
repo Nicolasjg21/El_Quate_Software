@@ -78,3 +78,17 @@
 .tabla-categorias input:focus { outline: none; border-color: var(--coral); }
 .acciones-categoria { display: flex; gap: 6px; justify-content: center; }
 .btn-fila:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- Editor de combos ---------- */
+.combo-editor-grupos { display: flex; flex-direction: column; gap: 12px; }
+.combo-editor-grupo { border: 1px solid var(--borde, #e5e7eb); border-radius: 10px; padding: 12px 14px; }
+.combo-editor-grupo-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.combo-editor-grupo-cabecera input[type="text"] { flex: 1; min-width: 180px; }
+.combo-editor-cantidad, .combo-editor-mezcla { display: flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.combo-editor-cantidad input { width: 70px; text-align: center; }
+.combo-editor-ayuda { font-size: 11px; color: var(--texto-secundario); margin: 6px 0; }
+.combo-editor-opciones { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; }
+.combo-editor-opcion { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; font-size: 13px; cursor: pointer; }
+.combo-editor-opcion-meta { font-size: 11px; color: var(--texto-secundario); white-space: nowrap; }
+.combo-editor-buscar { width: 100%; margin: 8px 0 4px; }
+
