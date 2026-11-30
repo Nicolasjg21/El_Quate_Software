@@ -14,11 +14,7 @@ namespace ElQuateDePatty.Services
         SinStock
     }
 
-    /// <summary>
-    /// Resultado de CombosRepository.AgregarCombo / QuitarCombo.
-    /// <para>stock: stock resultante de cada producto movido.</para>
-    /// <para>totalCuenta: total de la cuenta después del cambio (suma de todas sus líneas).</para>
-    /// </summary>
+    /// <summary>Resultado de CombosRepository.AgregarCombo / QuitarCombo.</summary>
     public sealed record ResultadoVentaCombo(
         EstadoVentaCombo estado,
         string? mensaje = null,

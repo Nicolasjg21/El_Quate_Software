@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de DetallePedidosController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de DetallePedidosController: cada acción CRUD y cada camino.</summary>
 public class DetallePedidosControllerCrudTests
 {
     private readonly Mock<IDetallePedidosRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class DetallePedidosControllerCrudTests
         };
     }
 
-    // ---------- GetDetallePedidos ----------
+    // GetDetallePedidos
 
     [Fact]
     public async Task GetDetallePedidos_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class DetallePedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetDetallePedidoById ----------
+    // GetDetallePedidoById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class DetallePedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostDetallePedido ----------
+    // PostDetallePedido
 
     [Fact]
     public async Task PostDetallePedido_DatosValidos_GuardaYRetorna200()
@@ -158,7 +155,7 @@ public class DetallePedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutDetallePedido ----------
+    // PutDetallePedido
 
     [Fact]
     public async Task PutDetallePedido_DatosValidos_ActualizaYRetorna200()
@@ -237,7 +234,7 @@ public class DetallePedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteDetallePedido ----------
+    // DeleteDetallePedido
 
     [Fact]
     public async Task DeleteDetallePedido_Existe_EliminaYRetorna200()
@@ -305,7 +302,7 @@ public class DetallePedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- Líneas de combo: no se editan ni se borran sueltas ----------
+    // Líneas de combo: no se editan ni se borran sueltas
 
     [Fact]
     public async Task PutDetallePedido_LineaDeCombo_Retorna409SinActualizar()

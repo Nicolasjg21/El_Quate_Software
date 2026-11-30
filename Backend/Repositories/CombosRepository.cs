@@ -95,8 +95,7 @@ namespace ElQuateDePatty.Repositories
                 var relacional = context.Database.IsRelational();
                 await using var transaccion = relacional ? await context.Database.BeginTransactionAsync() : null;
 
-                // Primero se borran los grupos actuales (el índice único nombre-por-combo no permite
-                // insertar uno con el mismo nombre antes de borrar el anterior).
+                // Primero se borran los grupos actuales.
                 var actuales = combo.grupos.ToList();
                 context.comboOpciones.RemoveRange(actuales.SelectMany(g => g.opciones).ToList());
                 context.comboGrupos.RemoveRange(actuales);
@@ -383,11 +382,7 @@ namespace ElQuateDePatty.Repositories
             });
         }
 
-        /// <summary>
-        /// Reserva el stock del producto hasta el final de la transacción (el mismo recurso que usa
-        /// KardexRepository, así que una venta suelta y un combo del mismo producto se atienden por turnos)
-        /// y devuelve el stock y el costo promedio vigentes (último movimiento).
-        /// </summary>
+        /// <summary>Reserva el stock del producto hasta el final de la transacción y devuelve el stock y el costo promedio vigentes.</summary>
         private async Task<(int stock, decimal promedio)> ReservarYLeerStock(int idProducto, bool relacional)
         {
             if (relacional)
@@ -421,11 +416,7 @@ namespace ElQuateDePatty.Repositories
                 .SumAsync(l => l.cantidad * l.precioUnitario);
         }
 
-        /// <summary>
-        /// Resultado sin cambios: descarta lo que se alcanzó a preparar (por ejemplo, movimientos de Kardex
-        /// de otros componentes) para que nada quede pendiente en el contexto. En SQL Server, además, la
-        /// transacción sin confirmar se deshace al salir.
-        /// </summary>
+        /// <summary>Resultado sin cambios: descarta lo que se alcanzó a preparar para que nada quede pendiente en el contexto.</summary>
         private ResultadoVentaCombo Falla(EstadoVentaCombo estado, string mensaje)
         {
             context.ChangeTracker.Clear();

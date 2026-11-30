@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de AuditoriasController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de AuditoriasController: cada acción CRUD y cada camino.</summary>
 public class AuditoriasControllerCrudTests
 {
     private readonly Mock<IAuditoriasRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class AuditoriasControllerCrudTests
         };
     }
 
-    // ---------- GetAuditorias ----------
+    // GetAuditorias
 
     [Fact]
     public async Task GetAuditorias_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class AuditoriasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetAuditoriaById ----------
+    // GetAuditoriaById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class AuditoriasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutAuditoria ----------
+    // PutAuditoria
 
     [Fact]
     public async Task PutAuditoria_DatosValidos_ActualizaYRetorna200()
@@ -183,7 +180,7 @@ public class AuditoriasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteAuditoria ----------
+    // DeleteAuditoria
 
     [Fact]
     public async Task DeleteAuditoria_Existe_EliminaYRetorna200()

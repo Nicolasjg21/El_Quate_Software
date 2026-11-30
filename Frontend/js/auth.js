@@ -1,23 +1,4 @@
-/**
- * @file auth.js
- * @description Sesión, autorización en la interfaz y cierre de sesión.
- *   - Guarda el JWT exclusivamente en sessionStorage (la sesión termina al cerrar la pestaña).
- *   - Protege cada página según los permisos del rol y oculta las opciones de menú no autorizadas.
- *   - Las páginas de PAGINAS_PUBLICAS (la ayuda) también se abren sin sesión.
- *   - Con una contraseña temporal (restablecida por la administración) la página queda bloqueada
- *     por una ventana que no se puede cerrar hasta definir la contraseña nueva.
- *   El cambio de contraseña se realiza en la página Configuración (configuracion.js).
- * @requires config.js, api-cliente.js
- * @exports window.Auth
- *
- * Almacenamiento en el navegador:
- *   elcuate_token     JWT necesario para el encabezado Authorization.
- *   elcuate_permisos  { idRol, nombres[] } para pintar el menú sin esperar a la API.
- *                     No es fuente de verdad: se vuelve a consultar en cada página y el Backend valida cada acción.
- *
- * Endpoints: api/Autenticador/Login, api/Autenticador/Logout, api/Autenticador/Renovar,
- *            api/RolesPermisos/GetRolesPermisos, api/Permisos/GetPermisos, api/Usuarios/GetUsuariosById/{id}
- */
+/** auth.js: Sesión, autorización en la interfaz y cierre de sesión. */
 
 (function () {
   "use strict";
@@ -29,7 +10,7 @@
   const PAGINA_LOGIN = "login.html";
   const PAGINA_ADMIN = "dashboard.html";
 
-  /** Permiso requerido por cada página. Las páginas no listadas solo exigen sesión activa. */
+  /** Permiso requerido por cada página. */
   const PERMISO_PAGINA = {
     "dashboard.html": "auditorias.consultar",
     "analiticas.html": "auditorias.consultar",
@@ -40,7 +21,7 @@
   /** Página de inicio de los roles operativos (caja y mesero). */
   const PAGINA_OPERATIVA = "mesas.html";
 
-  /** Páginas que se pueden abrir sin sesión. La ayuda se ofrece también desde el inicio de sesión (RF15). */
+  /** Páginas que se pueden abrir sin sesión. */
   const PAGINAS_PUBLICAS = ["ayuda.html"];
 
   const pagina = (location.pathname.split("/").pop() || "").toLowerCase();
@@ -55,7 +36,7 @@
     });
   } catch (e) { }
 
-  /* ---------- Almacenamiento ---------- */
+  /* Almacenamiento */
   function leer(clave) {
     try { return sessionStorage.getItem(clave); } catch (e) { return null; }
   }
@@ -74,14 +55,9 @@
     });
   }
 
-  /* ---------- Token ---------- */
+  /* Token */
 
-  /**
-   * Decodifica el payload de un JWT. Solo se usa para leer datos en la interfaz;
-   * la firma la valida el Backend.
-   * @param {string} token
-   * @returns {object|null}
-   */
+  /** Decodifica el payload de un JWT. */
   function decodificar(token) {
     try {
       const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
@@ -96,10 +72,7 @@
     return undefined;
   }
 
-  /**
-   * Token vigente.
-   * @returns {string|null} null si no existe o ya venció.
-   */
+  /** Token vigente. */
   function token() {
     const t = leer(K_TOKEN);
     if (!t) return null;
@@ -109,10 +82,7 @@
     return t;
   }
 
-  /**
-   * Datos del usuario autenticado, tomados del token.
-   * @returns {{idUsuario:number, idRol:number, email:string}|null}
-   */
+  /** Datos del usuario autenticado, tomados del token. */
   function usuario() {
     const t = token();
     const p = t && decodificar(t);
@@ -125,11 +95,7 @@
 
   function sesionValida() { return !!token(); }
 
-  /**
-   * Guarda el token en sessionStorage y programa el cierre por vencimiento.
-   * @param {string} nuevo JWT.
-   * @returns {boolean} false si el token no es legible o el navegador bloquea el almacenamiento.
-   */
+  /** Guarda el token en sessionStorage y programa el cierre por vencimiento. */
   function guardarToken(nuevo) {
     if (!decodificar(nuevo)) return false;
     let destino;
@@ -149,7 +115,7 @@
     return guardarToken(nuevo);
   }
 
-  /* ---------- Vencimiento de la sesión ---------- */
+  /* Vencimiento de la sesión */
   let temporizadorExpira = null;
   function programarExpiracion() {
     clearTimeout(temporizadorExpira);
@@ -161,10 +127,7 @@
     temporizadorExpira = setTimeout(sesionExpirada, Math.min(ms + 500, 2147483000));
   }
 
-  /* ---------- Renovación de la sesión mientras se usa el sistema ----------
-     Cada clic o tecla cuenta como uso. Con uso, el token se renueva cuando ya tiene más de 5 minutos
-     (o un tercio de su vida, si es más corto), así que siempre le quedan al menos 55 de sus 60 minutos.
-     Sin uso, nadie lo renueva y vence solo: la sesión se cierra entre 55 y 60 minutos después del último uso. */
+  /* Renovación de la sesión mientras se usa el sistema Cada clic o tecla cuenta como uso. */
   const RENOVAR_DESPUES_MS = 5 * 60 * 1000;
   /** Mínimo entre dos revisiones de actividad, para no evaluar cada tecla. */
   const REVISAR_CADA_MS = 15 * 1000;
@@ -180,7 +143,7 @@
     return p && typeof p.exp === "number" ? p : null;
   }
 
-  /** Pide un token nuevo. Un 401 ya cierra la sesión desde Api; otros errores se reintentan con el siguiente uso. */
+  /** Pide un token nuevo. */
   async function renovarSesion() {
     if (renovando || sesionEnTope || !token()) return;
     renovando = true;
@@ -227,7 +190,7 @@
     if (!enLogin) irALogin("expirada");
   }
 
-  /* ---------- Permisos del rol ---------- */
+  /* Permisos del rol */
   let permisos = [];
   let permisosCargados = false;
 
@@ -241,11 +204,7 @@
     return null;
   }
 
-  /**
-   * Obtiene los nombres de permiso del rol actual (RolesPermisos + Permisos).
-   * @param {boolean} [forzar] true para ignorar la caché y consultar la API.
-   * @returns {Promise<string[]>}
-   */
+  /** Obtiene los nombres de permiso del rol actual (RolesPermisos + Permisos). */
   async function cargarPermisos(forzar) {
     const u = usuario();
     if (!u) { permisos = []; return permisos; }
@@ -268,10 +227,6 @@
     return permisos;
   }
 
-  /**
-   * @param {string} nombrePermiso Nombre según PermisosSistema del Backend.
-   * @returns {boolean}
-   */
   function tiene(nombrePermiso) { return permisos.indexOf(nombrePermiso) !== -1; }
 
   /** Un rol administrativo es el que tiene "seguridad.gestionar". */
@@ -286,17 +241,11 @@
     return permisosCargados && tiene("auditorias.consultar") ? PAGINA_ADMIN : PAGINA_OPERATIVA;
   }
 
-  /* ---------- Inicio y cierre de sesión ---------- */
+  /* Inicio y cierre de sesión */
 
-  /**
-   * Inicia sesión, guarda el token, carga los permisos y registra el evento LOGIN.
-   * @param {string} email
-   * @param {string} password
-   * @returns {Promise<object>} Respuesta del Backend.
-   */
+  /** Inicia sesión, guarda el token, carga los permisos y registra el evento LOGIN. */
   async function login(email, password) {
-    // Primera petición de la jornada: espera ampliada y reintento, porque la base de datos
-    // puede estar reanudándose. Reintentar el login no tiene efectos secundarios.
+    // Primera petición de la jornada: espera ampliada y reintento, porque la base de datos puede estar reanudándose.
     const r = await window.Api.post("api/Autenticador/Login", { email, password }, {
       publico: true, reintentable: true, timeout: window.ELCUATE_CONFIG.TIMEOUT_LOGIN_MS
     });
@@ -315,11 +264,7 @@
 
   let cerrando = false;
 
-  /**
-   * Registra LOGOUT, revoca el token en el Backend y limpia la sesión local.
-   * Ignora clics repetidos mientras el cierre está en curso.
-   * @param {string} [motivo] Motivo que muestra la pantalla de inicio de sesión (p. ej. "password").
-   */
+  /** Registra LOGOUT, revoca el token en el Backend y limpia la sesión local. */
   async function logout(motivo) {
     if (cerrando) return;
     cerrando = true;
@@ -331,14 +276,10 @@
     irALogin(motivo);
   }
 
-  /* ---------- Contraseña temporal: cambio obligatorio ----------
-     Si la administración restableció la contraseña, el token trae "cambio": "true". La página no
-     carga nada ("listo" no se resuelve) y una ventana que no se puede cerrar exige la contraseña
-     nueva. El servidor también bloquea cualquier otra acción hasta el cambio (403). */
+  /* Contraseña temporal: cambio obligatorio Si la administración restableció la contraseña, el token trae "cambio": "true". */
   const CLAIM_CAMBIO = "cambio";
   let ventanaCambio = null;
 
-  /** @returns {boolean} true si la sesión tiene una contraseña temporal sin cambiar. */
   function cambioPendiente() {
     const t = token();
     const p = t && decodificar(t);
@@ -415,8 +356,7 @@
         const r = await window.Api.put("api/Usuarios/CambiarPassword/" + u.idUsuario, {
           passwordActual: actual, nuevaPassword: nueva, confirmarPassword: confirmar
         });
-        // Se cierra la sesión y se pide entrar con la contraseña nueva: así se comprueba que el usuario
-        // la recuerda mientras la administración todavía está presente para restablecerla si hiciera falta.
+        // Tras el cambio se cierra la sesión y se pide entrar con la contraseña nueva.
         if (r && r.token) guardarToken(r.token);
         await logout("password");
       } catch (err) {
@@ -431,13 +371,9 @@
     setTimeout(() => campos[0].focus(), 30);
   }
 
-  /* ---------- Interfaz común ---------- */
+  /* Interfaz común */
 
-  /**
-   * Muestra un aviso temporal. Usa el elemento #toast de la página o crea uno propio.
-   * @param {string} mensaje
-   * @param {boolean} [error]
-   */
+  /** Muestra un aviso temporal. */
   function mostrarAviso(mensaje, error) {
     let t = document.getElementById("toast");
     if (!t) {
@@ -485,8 +421,7 @@
       }).catch(() => { });
     }
 
-    // Con permisos en caché la página se habilita de inmediato y la consulta de permisos
-    // se actualiza en segundo plano; sin caché, la página espera la respuesta.
+    // Con permisos en caché la página se habilita de inmediato y los permisos se actualizan en segundo plano.
     const habiaCache = permisosCargados;
     if (habiaCache) aplicarPermisosPagina();
     const refresco = cargarPermisos(true).then(aplicarPermisosPagina);
@@ -505,9 +440,7 @@
     if (req && !tiene(req)) location.replace(paginaInicio());
   }
 
-  /* ---------- Protección inmediata de la página ----------
-     Se ejecuta al cargar el <head>, antes de pintar. Si el permiso aún no se conoce,
-     la página permanece oculta hasta confirmarlo. */
+  /* Protección inmediata de la página Se ejecuta al cargar el <head>, antes de pintar. */
   let resolverListo;
   const listo = new Promise((r) => { resolverListo = r; });
 
@@ -548,7 +481,7 @@
     });
   }
 
-  /** API pública de sesión y permisos. "listo" se resuelve cuando la página ya aplicó los permisos. */
+  /** API pública de sesión y permisos. */
   window.Auth = {
     token, usuario, sesionValida, login, logout, sesionExpirada,
     reemplazarToken, tiene, esAdmin, paginaInicio, listo,

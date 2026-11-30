@@ -1,9 +1,4 @@
-/**
- * @file ayuda-contextual.js
- * @description Botón "?" del encabezado (RF15). Abre la página de Ayuda en la sección de la pantalla actual
- *   e indica desde qué pantalla se abrió, para que "Reportar problema" incluya ese dato.
- *   Se carga en todas las páginas con encabezado, después de config.js.
- */
+/** ayuda-contextual.js: Botón "?" del encabezado (RF15). */
 
 (function () {
   "use strict";

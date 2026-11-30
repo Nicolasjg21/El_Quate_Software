@@ -5,10 +5,7 @@ using Xunit;
 
 namespace Backend.Tests.DTOs;
 
-/// <summary>
-/// Reglas de validación de UsuarioCrearDTO: cada regla se prueba en su borde (valor límite)
-/// y justo por fuera. Una prueba inválida verifica además que el error sea en ESE campo.
-/// </summary>
+/// <summary>Reglas de validación de UsuarioCrearDTO: cada regla se prueba en su borde y justo por fuera.</summary>
 public class UsuarioCrearDTOValidacionTests
 {
     private static UsuarioCrearDTO Valido() => new() { nombres = "Laura", apellidos = "Gómez", documento = "1020", idTipoDocumento = 1, telefono = "3001234567", estado = true, idRol = 1, email = "laura@elcuate.com", password = "ClaveSegura1" };

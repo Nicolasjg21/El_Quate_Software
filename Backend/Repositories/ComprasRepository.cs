@@ -51,36 +51,28 @@ namespace ElQuateDePatty.Repositories
         {
             var query = context.compras.AsNoTracking().AsQueryable();
 
-            // -----------------------------------------
-            // 1. FILTRO POR FECHA DESDE
-            // -----------------------------------------
+            // 1.
             if (filtro.fechaDesde.HasValue)
             {
                 query = query.Where(c =>
                     c.fecha >= filtro.fechaDesde.Value);
             }
 
-            // -----------------------------------------
-            // 2. FILTRO POR FECHA HASTA
-            // -----------------------------------------
+            // 2.
             if (filtro.fechaHasta.HasValue)
             {
                 query = query.Where(c =>
                     c.fecha <= filtro.fechaHasta.Value);
             }
 
-            // -----------------------------------------
-            // 3. FILTRO POR PROVEEDOR
-            // -----------------------------------------
+            // 3.
             if (filtro.idProveedor.HasValue)
             {
                 query = query.Where(c =>
                     c.idProveedor == filtro.idProveedor.Value);
             }
 
-            // -----------------------------------------
-            // 4. FILTRO POR TOTAL DE ARTÍCULOS
-            // -----------------------------------------
+            // 4.
             if (filtro.totalArticulosMinimo.HasValue)
             {
                 query = query.Where(c =>
@@ -99,10 +91,7 @@ namespace ElQuateDePatty.Repositories
                         filtro.totalArticulosMaximo.Value);
             }
 
-            // -----------------------------------------
-            // 5. FILTRO POR COSTO TOTAL
-            // cantidad × precio de compra
-            // -----------------------------------------
+            // 5.
             if (filtro.costoTotalMinimo.HasValue)
             {
                 query = query.Where(c =>

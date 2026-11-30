@@ -86,7 +86,6 @@ public class ProductosControllerTests
     }
 
     // PostProductos · categoría inexistente: la base rechaza la llave foránea → 409
-    // (este caso NO se puede probar con EF InMemory, que no aplica llaves foráneas; con Moq sí)
     [Fact]
     public async Task PostProductos_ViolaIntegridad_Retorna409()
     {

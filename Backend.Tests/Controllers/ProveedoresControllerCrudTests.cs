@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de ProveedoresController: cada acción y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// El repositorio es un doble de Moq: no se toca la base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias de ProveedoresController: cada acción y cada camino.</summary>
 public class ProveedoresControllerCrudTests
 {
     private readonly Mock<IProveedoresRepository> repoMock = new();
@@ -30,7 +26,7 @@ public class ProveedoresControllerCrudTests
         };
     }
 
-    // ---------- GetProveedores ----------
+    // GetProveedores
 
     [Fact]
     public async Task GetProveedores_ConDatos_Retorna200()
@@ -62,7 +58,7 @@ public class ProveedoresControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutProveedores ----------
+    // PutProveedores
 
     [Fact]
     public async Task PutProveedores_DatosValidos_ActualizaYRetorna200()
@@ -142,7 +138,7 @@ public class ProveedoresControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteProveedores ----------
+    // DeleteProveedores
 
     [Fact]
     public async Task DeleteProveedores_Existe_EliminaYRetorna200()

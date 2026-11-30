@@ -2,11 +2,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace ElQuateDePatty.Services
 {
-    /// <summary>
-    /// Bloqueo temporal por correo tras varios fallos consecutivos de login.
-    /// Se aplica igual a correos existentes e inexistentes (no permite enumerar usuarios).
-    /// Memoria del proceso: con varias instancias debe usar una caché distribuida.
-    /// </summary>
+    /// <summary>Bloqueo temporal por correo tras varios fallos consecutivos de login.</summary>
     public sealed class RastreadorIntentosLogin : IRastreadorIntentosLogin
     {
         private const int maximoFallos = 5;

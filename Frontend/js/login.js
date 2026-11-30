@@ -1,10 +1,4 @@
-/**
- * @file login.js
- * @description Formulario de inicio de sesión. Valida según LoginDTO antes de enviar:
- *   correo obligatorio, máximo 254 caracteres y con el criterio de EmailAddressAttribute de .NET;
- *   contraseña obligatoria y de máximo 128 caracteres (se envía sin recortar).
- * @requires auth.js
- */
+/** login.js: Formulario de inicio de sesión. */
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-login");

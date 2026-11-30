@@ -1,17 +1,4 @@
-/**
- * @file configuracion.js
- * @description Página Configuración, disponible para cualquier usuario con sesión activa.
- *   - Cambiar contraseña: valida según CambiarPasswordDTO (actual obligatoria; nueva entre 8 y 128
- *     caracteres; confirmación igual a la nueva). El Backend invalida los tokens anteriores y
- *     devuelve uno nuevo, que reemplaza al de la sesión actual.
- *   - Mi información: datos del usuario de la sesión. Solo el teléfono es editable (api/Usuarios/MiPerfil);
- *     nombres, documento, correo, rol y estado los cambia la administración.
- *   La opción visible se conserva en la URL (#password o #cuenta).
- * @requires api-cliente.js, auth.js, data.js, admin-ui.js
- *
- * Endpoints: api/Usuarios/CambiarPassword/{id}, api/Usuarios/MiPerfil (GET y PUT),
- *            api/TipoDocumento/GetTipoDocumento, api/Roles/GetRoles
- */
+/** configuracion.js: Página Configuración, disponible para cualquier usuario con sesión activa. */
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   Auth.listo.then(() => mostrarSeccion(opcionDeUrl()));
 });
 
-/* ---------- Selección de la opción ---------- */
+/* Selección de la opción */
 
 /** Opción indicada en la URL; por defecto, el cambio de contraseña. */
 function opcionDeUrl() {
@@ -52,10 +39,7 @@ function opcionDeUrl() {
   return OPCIONES.includes(o) ? o : "password";
 }
 
-/**
- * Muestra la sección elegida y la refleja en el selector y en la URL.
- * @param {"password"|"cuenta"} opcion
- */
+/** Muestra la sección elegida y la refleja en el selector y en la URL. */
 function mostrarSeccion(opcion) {
   $("config-opcion").value = opcion;
   $("seccion-password").hidden = opcion !== "password";
@@ -65,13 +49,9 @@ function mostrarSeccion(opcion) {
   if (opcion === "cuenta" && !cuentaCargada) cargarCuenta();
 }
 
-/* ---------- Cambio de contraseña ---------- */
+/* Cambio de contraseña */
 
-/**
- * Mensaje de resultado bajo el formulario.
- * @param {string} texto Vacío para ocultarlo.
- * @param {boolean} [error]
- */
+/** Mensaje de resultado bajo el formulario. */
 function mensaje(texto, error) {
   const el = $("cfg-mensaje");
   el.textContent = texto;
@@ -89,10 +69,7 @@ function evaluarRequisitos() {
   marcar("req-coincide", !!conf && conf === nueva);
 }
 
-/**
- * Valida el formulario. Una contraseña formada solo por espacios se considera vacía, como [Required].
- * @returns {boolean}
- */
+/** Valida el formulario. */
 function validar() {
   const form = $("seccion-password");
   limpiarErrores(form);
@@ -133,7 +110,7 @@ async function guardarPassword() {
     evaluarRequisitos();
     mensaje("Contraseña actualizada correctamente.");
   } catch (err) {
-    /* 400: contraseña actual incorrecta o datos inválidos; 429: demasiados intentos. Un 401 lo gestiona api-cliente. */
+    /* 400: contraseña actual incorrecta o datos inválidos; 429: demasiados intentos. */
     if (err && err.status === 400 && /actual/i.test(err.mensaje || "")) marcarError($("cfg-actual"), err.mensaje);
     if (err && err.status !== 401) mensaje(Api.mensajeError(err, "No fue posible cambiar la contraseña."), true);
   } finally {
@@ -142,7 +119,7 @@ async function guardarPassword() {
   }
 }
 
-/* ---------- Mi información ---------- */
+/* Mi información */
 
 /** Carga los datos del usuario de la sesión con los nombres de su tipo de documento y su rol. */
 async function cargarCuenta() {
@@ -177,7 +154,7 @@ async function cargarCuenta() {
   }
 }
 
-/* ---------- Teléfono propio ---------- */
+/* Teléfono propio */
 
 function mensajeTelefono(texto, error) {
   const el = $("cfg-mensaje-telefono");

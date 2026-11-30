@@ -60,27 +60,21 @@ namespace ElQuateDePatty.Repositories
         {
             var query = context.productos.AsNoTracking().AsQueryable();
 
-            // -----------------------------------------
-            // 1. FILTRO POR NOMBRE
-            // -----------------------------------------
+            // 1.
             if (!string.IsNullOrWhiteSpace(filtro.nombre))
             {
                 query = query.Where(p =>
                     p.nombreProducto.Contains(filtro.nombre));
             }
 
-            // -----------------------------------------
-            // 2. FILTRO POR CATEGORÍA
-            // -----------------------------------------
+            // 2.
             if (filtro.idCategoria.HasValue)
             {
                 query = query.Where(p =>
                     p.idCategoria == filtro.idCategoria.Value);
             }
 
-            // -----------------------------------------
-            // 3. FILTRO POR PRECIO DE VENTA
-            // -----------------------------------------
+            // 3.
             if (filtro.precioVentaMinimo.HasValue)
             {
                 query = query.Where(p =>
@@ -93,10 +87,7 @@ namespace ElQuateDePatty.Repositories
                     p.precioVenta <= filtro.precioVentaMaximo.Value);
             }
 
-            // -----------------------------------------
-            // 4. FILTRO POR COSTO
-            // Costo = costo promedio ponderado del último movimiento del Kardex (0 si no tiene)
-            // -----------------------------------------
+            // 4.
             if (filtro.costoMinimo.HasValue)
             {
                 query = query.Where(p =>
@@ -117,9 +108,7 @@ namespace ElQuateDePatty.Repositories
                         .FirstOrDefault() ?? 0) <= filtro.costoMaximo.Value);
             }
 
-            // -----------------------------------------
-            // 5. FILTRO POR PROVEEDOR
-            // -----------------------------------------
+            // 5.
             if (filtro.idProveedor.HasValue)
             {
                 query = query.Where(p =>
@@ -128,10 +117,7 @@ namespace ElQuateDePatty.Repositories
                         dc.compra.idProveedor == filtro.idProveedor.Value));
             }
 
-            // -----------------------------------------
-            // 6. FILTRO SIN STOCK
-            // Se toma el último movimiento del Kardex.
-            // -----------------------------------------
+            // 6.
             if (filtro.sinStock.HasValue)
             {
                 if (filtro.sinStock.Value)
@@ -158,10 +144,7 @@ namespace ElQuateDePatty.Repositories
                 }
             }
 
-            // -----------------------------------------
-            // 7. FILTRO STOCK BAJO
-            // Stock actual <= cantidadMinima
-            // -----------------------------------------
+            // 7.
             if (filtro.stockBajo.HasValue)
             {
                 if (filtro.stockBajo.Value)
@@ -188,9 +171,7 @@ namespace ElQuateDePatty.Repositories
                 }
             }
 
-            // -----------------------------------------
             // RESPUESTA
-            // -----------------------------------------
             var filas = await query
                 .Select(p => new
                 {

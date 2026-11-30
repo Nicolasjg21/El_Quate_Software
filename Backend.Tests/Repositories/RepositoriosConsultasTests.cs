@@ -12,13 +12,10 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>
-/// Consultas y filtros de los repositorios contra el "bar de prueba" (ver EscenarioBar).
-/// Cada resultado esperado se puede calcular a mano con los datos del escenario.
-/// </summary>
+/// <summary>Consultas y filtros de los repositorios contra el "bar de prueba" (ver EscenarioBar).</summary>
 public class RepositoriosConsultasTests
 {
-    // ---------- Cuentas ----------
+    // Cuentas
 
     [Fact]
     public async Task GetCuentas_SinEstado_DevuelveTodas()
@@ -41,7 +38,7 @@ public class RepositoriosConsultasTests
         (await new CuentasRepository(ctx).GetCuentas("  Cerrada ")).Should().HaveCount(2);
     }
 
-    // ---------- Detalle de pedidos ----------
+    // Detalle de pedidos
 
     [Fact]
     public async Task GetDetallePedidos_DeUnaCuenta_DevuelveSoloSusLineas()
@@ -57,7 +54,7 @@ public class RepositoriosConsultasTests
         (await new DetallePedidosRepository(ctx).GetDetallePedidos()).Should().HaveCount(4);
     }
 
-    // ---------- Mesas ----------
+    // Mesas
 
     [Fact]
     public async Task GetMesasByEstado_Ocupada_DevuelveLasDos()
@@ -80,7 +77,7 @@ public class RepositoriosConsultasTests
         (await new MesasRepository(ctx).FiltrarMesas(new MesaFiltroDTO { estado = "Libre" })).Select(m => m.numeroMesa).Should().Equal(1);
     }
 
-    // ---------- Proveedores ----------
+    // Proveedores
 
     [Fact]
     public async Task FiltrarProveedores_SinFiltros_DevuelveTodos()
@@ -101,7 +98,7 @@ public class RepositoriosConsultasTests
         (await new ProveedoresRepository(ctx).FiltrarProveedores(filtro)).Select(p => p.nombreProveedor).Should().Equal(esperado);
     }
 
-    // ---------- Compras ----------
+    // Compras
 
     [Fact]
     public async Task FiltrarCompras_DesdeUnaFecha_DevuelveLasPosteriores()
@@ -155,7 +152,7 @@ public class RepositoriosConsultasTests
         (await new ComprasRepository(ctx).FiltrarHistorialCompras(new PeriodoFiltroDTO())).Select(c => c.idCompra).Should().Equal(2, 1);
     }
 
-    // ---------- Pedidos ----------
+    // Pedidos
 
     [Fact]
     public async Task FiltrarHistorialPedidos_DesdeEl4_DevuelveLosDelDia5OrdenadosDescendente()
@@ -238,7 +235,7 @@ public class RepositoriosConsultasTests
         (await new PedidosRepository(ctx).FiltrarPedidos(new PedidoFiltroDTO { idMetodoPago = 2 })).Select(p => p.idPedido).Should().Equal(3);
     }
 
-    // ---------- Productos ----------
+    // Productos
 
     [Fact]
     public async Task FiltrarProductos_SinFiltros_CalculaStockCostoYProveedor()
@@ -337,7 +334,7 @@ public class RepositoriosConsultasTests
             .Select(p => p.idProducto).Should().BeEquivalentTo(esperados);
     }
 
-    // ---------- Analíticas ----------
+    // Analíticas
 
     [Fact]
     public async Task ObtenerAnaliticasVentas_SinPeriodo_SumaTodasLasVentas()

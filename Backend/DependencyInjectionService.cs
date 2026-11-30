@@ -31,8 +31,7 @@ namespace ElQuateDePatty
 
             services.AddMemoryCache();
 
-            // Más iteraciones PBKDF2 que el valor por defecto; los hashes antiguos se
-            // regeneran automáticamente en el siguiente inicio de sesión (SuccessRehashNeeded).
+            // PBKDF2 con más iteraciones que el valor por defecto; los hashes antiguos se regeneran al iniciar sesión.
             services.Configure<PasswordHasherOptions>(options => options.IterationCount = 600_000);
 
             services.AddSingleton<IPasswordHasher<Usuarios>, PasswordHasher<Usuarios>>();

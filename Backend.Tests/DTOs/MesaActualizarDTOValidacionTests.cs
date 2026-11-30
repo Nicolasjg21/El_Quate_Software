@@ -5,10 +5,7 @@ using Xunit;
 
 namespace Backend.Tests.DTOs;
 
-/// <summary>
-/// Reglas de validación de MesaActualizarDTO: cada regla se prueba en su borde (valor límite)
-/// y justo por fuera. Una prueba inválida verifica además que el error sea en ESE campo.
-/// </summary>
+/// <summary>Reglas de validación de MesaActualizarDTO: cada regla se prueba en su borde y justo por fuera.</summary>
 public class MesaActualizarDTOValidacionTests
 {
     private static MesaActualizarDTO Valido() => new() { idMesa = 1, numeroMesa = 3, estado = "Libre" };

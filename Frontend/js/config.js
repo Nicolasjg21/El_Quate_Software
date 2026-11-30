@@ -1,19 +1,4 @@
-/**
- * @file config.js
- * @description Configuración del cliente. Único punto donde se define la URL base de la API.
- *   - API_URL: dirección del Backend, sin barra final (desarrollo: https://localhost:7135).
- *   - TIMEOUT_MS: tiempo máximo de espera de cada petición, en milisegundos.
- *   - TIMEOUT_LOGIN_MS: espera del inicio de sesión. Es mayor porque suele ser la primera
- *     petición del día y la base de datos de Azure puede estar reanudándose (hasta ~1 minuto).
- *   - REINTENTOS_LECTURA: reintentos automáticos de una consulta (GET) cuando no hubo respuesta.
- *   - AVISO_LENTO_MS: tras este tiempo sin respuesta se muestra el aviso "Conectando con el servidor".
- *   - SOPORTE: datos de contacto que muestra la página de Ayuda (responsable, correo, teléfono y horario).
- *   - VERSION: versión del sistema que se muestra en la Ayuda y viaja en cada reporte de problema.
- *   - MANUAL_URL: ruta del manual de usuario en PDF. Si el archivo no existe, la Ayuda oculta el enlace.
- *     Son datos públicos del bar; complételos antes de la entrega.
- *   El origen desde el que se sirve el Frontend debe estar registrado en Cors:AllowedOrigins del Backend.
- *   Este archivo no debe contener credenciales.
- */
+/** config.js: Configuración del cliente. */
 
 window.ELCUATE_CONFIG = Object.freeze({
   API_URL: "https://localhost:7135",

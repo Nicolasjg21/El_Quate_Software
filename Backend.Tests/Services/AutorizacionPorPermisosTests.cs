@@ -9,10 +9,7 @@ using Xunit;
 
 namespace Backend.Tests.Services;
 
-/// <summary>
-/// La cadena de autorización por permisos:
-/// [RequierePermiso("x")] → política "permiso:x" → PermisoPolicyProvider → PermisoRequirement → PermisoAuthorizationHandler.
-/// </summary>
+/// <summary>Autorización por permisos: [RequierePermiso] → política → PermisoAuthorizationHandler.</summary>
 public class AutorizacionPorPermisosTests
 {
     private static ClaimsPrincipal ConRol(string? rol) =>
@@ -29,7 +26,7 @@ public class AutorizacionPorPermisosTests
         return contexto.HasSucceeded;
     }
 
-    // ---------- PermisoAuthorizationHandler ----------
+    // PermisoAuthorizationHandler
 
     [Fact]
     public async Task Handler_RolConElPermiso_Autoriza()
@@ -69,7 +66,7 @@ public class AutorizacionPorPermisosTests
         servicio.Verify(s => s.TienePermiso(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
     }
 
-    // ---------- PermisoPolicyProvider ----------
+    // PermisoPolicyProvider
 
     [Fact]
     public async Task PolicyProvider_NombreConPrefijo_CreaPoliticaConElPermisoYUsuarioAutenticado()
@@ -100,7 +97,7 @@ public class AutorizacionPorPermisosTests
         (await proveedor.GetPolicyAsync("PERMISO:usuarios.gestionar")).Should().BeNull();
     }
 
-    // ---------- Atributo, políticas y catálogo ----------
+    // Atributo, políticas y catálogo
 
     [Fact]
     public void RequierePermiso_ArmaElNombreDeLaPolitica()

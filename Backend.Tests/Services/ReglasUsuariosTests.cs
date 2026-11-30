@@ -4,17 +4,14 @@ using Xunit;
 
 namespace Backend.Tests.Services;
 
-/// <summary>
-/// Tabla completa de quién puede administrar a quién (bloque 2.12).
-/// Soporte = 15, administradora principal = 1, otro administrador = 7, empleados = 20 y 21.
-/// </summary>
+/// <summary>Tabla completa de quién puede administrar a quién (bloque 2.12).</summary>
 public class ReglasUsuariosTests
 {
     private const int soporte = 15, patricia = 1, otroAdmin = 7, empleado = 20, otroEmpleado = 21;
 
     private static readonly ReglasUsuarios reglas = new(new UsuariosProtegidosSettings { idSoporte = soporte, idAdministradora = patricia });
 
-    // ---------- Crear ----------
+    // Crear
 
     [Theory]
     [InlineData(soporte, false, true)]
@@ -27,7 +24,7 @@ public class ReglasUsuariosTests
         (reglas.Crear(actor, rolAdministrador) == null).Should().Be(permitido);
     }
 
-    // ---------- Editar: (actor, objetivo, objetivoEsAdmin, rolNuevoEsAdmin, permitido) ----------
+    // Editar: (actor, objetivo, objetivoEsAdmin, rolNuevoEsAdmin, permitido)
 
     [Theory]
     // Soporte no lo edita nadie, ni él mismo
@@ -54,7 +51,7 @@ public class ReglasUsuariosTests
         (reglas.Editar(actor, objetivo, objetivoEsAdmin, rolNuevoEsAdmin) == null).Should().Be(permitido);
     }
 
-    // ---------- Eliminar ----------
+    // Eliminar
 
     [Theory]
     [InlineData(soporte, empleado, true)]
@@ -72,7 +69,7 @@ public class ReglasUsuariosTests
         (reglas.Eliminar(actor, objetivo) == null).Should().Be(permitido);
     }
 
-    // ---------- Restablecer contraseña ----------
+    // Restablecer contraseña
 
     [Theory]
     [InlineData(soporte, empleado, true)]
@@ -89,7 +86,7 @@ public class ReglasUsuariosTests
         (reglas.Restablecer(actor, objetivo) == null).Should().Be(permitido);
     }
 
-    // ---------- Perfil propio (teléfono) ----------
+    // Perfil propio (teléfono)
 
     [Theory]
     [InlineData(soporte, false)]

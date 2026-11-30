@@ -40,7 +40,7 @@ namespace ElQuateDePatty.Models
         /// <summary>true mientras tenga una contraseña temporal asignada por la administración.</summary>
         public bool debeCambiarPassword { get; set; }
 
-        /// <summary>Vencimiento de la contraseña temporal, en UTC. Null si no hay una vigente.</summary>
+        /// <summary>Vencimiento de la contraseña temporal, en UTC.</summary>
         public DateTime? passwordTemporalExpira { get; set; }
 
         // Relaciones

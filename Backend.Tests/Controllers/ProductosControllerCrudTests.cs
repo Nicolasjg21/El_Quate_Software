@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de ProductosController: cada acción y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// El repositorio es un doble de Moq: no se toca la base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias de ProductosController: cada acción y cada camino.</summary>
 public class ProductosControllerCrudTests
 {
     private readonly Mock<IProductosRepository> repoMock = new();
@@ -30,7 +26,7 @@ public class ProductosControllerCrudTests
         };
     }
 
-    // ---------- GetProductos ----------
+    // GetProductos
 
     [Fact]
     public async Task GetProductos_ConDatos_Retorna200()
@@ -62,7 +58,7 @@ public class ProductosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostProductos ----------
+    // PostProductos
 
     [Fact]
     public async Task PostProductos_DatosValidos_GuardaYRetorna201()
@@ -116,7 +112,7 @@ public class ProductosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutProductos ----------
+    // PutProductos
 
     [Fact]
     public async Task PutProductos_DatosValidos_ActualizaYRetorna200()
@@ -196,7 +192,7 @@ public class ProductosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteProductos ----------
+    // DeleteProductos
 
     [Fact]
     public async Task DeleteProductos_Existe_EliminaYRetorna200()

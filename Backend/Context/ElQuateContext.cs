@@ -41,9 +41,7 @@ namespace ElQuateDePatty.Context
 
         private void EntityConfiguration(ModelBuilder modelBuilder)
         {
-            // =========================================================
             // Auditorias
-            // =========================================================
 
             modelBuilder.Entity<Auditorias>(entity =>
             {
@@ -78,10 +76,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // Categorias
-            // =========================================================
 
             modelBuilder.Entity<Categorias>(entity =>
             {
@@ -96,10 +91,7 @@ namespace ElQuateDePatty.Context
                     .HasColumnName("nombreCategoria");
             });
 
-
-            // =========================================================
             // Proveedores
-            // =========================================================
 
             modelBuilder.Entity<Proveedores>(entity =>
             {
@@ -120,10 +112,7 @@ namespace ElQuateDePatty.Context
                     .HasColumnName("direccion");
             });
 
-
-            // =========================================================
             // Compras
-            // =========================================================
 
             modelBuilder.Entity<Compras>(entity =>
             {
@@ -150,10 +139,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // Mesas
-            // =========================================================
 
             modelBuilder.Entity<Mesas>(entity =>
             {
@@ -171,10 +157,7 @@ namespace ElQuateDePatty.Context
                     .HasColumnName("estado");
             });
 
-
-            // =========================================================
             // Cuentas
-            // =========================================================
 
             modelBuilder.Entity<Cuentas>(entity =>
             {
@@ -207,10 +190,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // MetodosPago
-            // =========================================================
 
             modelBuilder.Entity<MetodosPago>(entity =>
             {
@@ -225,10 +205,7 @@ namespace ElQuateDePatty.Context
                     .HasColumnName("nombreMetodo");
             });
 
-
-            // =========================================================
             // Comprobantes
-            // =========================================================
 
             modelBuilder.Entity<Comprobantes>(entity =>
             {
@@ -280,10 +257,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // DetalleCompras
-            // =========================================================
 
             modelBuilder.Entity<DetalleCompras>(entity =>
             {
@@ -318,10 +292,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // Pedidos
-            // =========================================================
 
             modelBuilder.Entity<Pedidos>(entity =>
             {
@@ -355,10 +326,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // DetallePedidos
-            // =========================================================
 
             modelBuilder.Entity<DetallePedidos>(entity =>
             {
@@ -402,10 +370,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // Combos (script 007)
-            // =========================================================
 
             modelBuilder.Entity<Combos>(entity =>
             {
@@ -476,10 +441,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // Productos
-            // =========================================================
 
             modelBuilder.Entity<Productos>(entity =>
             {
@@ -512,10 +474,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // Kardex
-            // =========================================================
 
             modelBuilder.Entity<Kardex>(entity =>
             {
@@ -568,10 +527,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // Roles
-            // =========================================================
 
             modelBuilder.Entity<Roles>(entity =>
             {
@@ -586,10 +542,7 @@ namespace ElQuateDePatty.Context
                     .HasColumnName("nombreRol");
             });
 
-
-            // =========================================================
             // Permisos
-            // =========================================================
 
             modelBuilder.Entity<Permisos>(entity =>
             {
@@ -604,11 +557,7 @@ namespace ElQuateDePatty.Context
                     .HasColumnName("nombrePermiso");
             });
 
-
-            // =========================================================
-            // RolesPermisos
-            // PK COMPUESTA: idRol + idPermiso
-            // =========================================================
+            // RolesPermisos PK COMPUESTA: idRol + idPermiso
 
             modelBuilder.Entity<RolesPermisos>(entity =>
             {
@@ -637,10 +586,7 @@ namespace ElQuateDePatty.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-
-            // =========================================================
             // TipoDocumento
-            // =========================================================
 
             modelBuilder.Entity<TipoDocumento>(entity =>
             {
@@ -655,10 +601,7 @@ namespace ElQuateDePatty.Context
                     .HasColumnName("nombreTipo");
             });
 
-
-            // =========================================================
             // Usuarios
-            // =========================================================
 
             modelBuilder.Entity<Usuarios>(entity =>
             {

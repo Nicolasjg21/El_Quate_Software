@@ -1,22 +1,6 @@
--- =============================================================================
 -- 005 · Costo promedio ponderado móvil en el Kardex (Fase 2)
--- Qué hace, en una sola transacción:
---   1. Agrega a Kardex:
---        costoUnitario decimal(12,2) NOT NULL DEFAULT 0 -> costo con que se valora el movimiento
---        costoPromedio decimal(12,2) NOT NULL DEFAULT 0 -> costo promedio del producto después del movimiento
---   2. Calcula ambas columnas para los movimientos existentes, en orden (producto, fecha, id):
---        ENTRADA de una compra ("Compra #N ..." o "Compra CMP-000N"): costo de esa compra y
---          promedio = (stock anterior × promedio + cantidad × costo) / (stock anterior + cantidad)
---        Cualquier otro movimiento: se valora al promedio vigente y no lo cambia.
---   3. Verifica que cada producto con una sola compra quede con el costo de esa compra y que el
---      valor del inventario coincida con el cálculo anterior; si no, deshace todo.
--- Modo:
---   'ENSAYO'     -> hace todo, muestra el resultado y DESHACE (ROLLBACK). Úselo primero.
---   'DEFINITIVO' -> hace todo y CONFIRMA (COMMIT).
--- ORDEN DE DESPLIEGUE: ejecute este script en DEFINITIVO ANTES de publicar el backend nuevo.
--- Requisito: respaldo .bacpac reciente. Base: ELQUATE (Azure SQL). Se puede ejecutar más de una vez
--- (recalcula todo el historial con la misma regla).
--- =============================================================================
+-- Agrega a Kardex el costo unitario y el costo promedio, y los calcula para los movimientos existentes.
+-- @Modo: 'ENSAYO' muestra el resultado y revierte; 'DEFINITIVO' confirma los cambios.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

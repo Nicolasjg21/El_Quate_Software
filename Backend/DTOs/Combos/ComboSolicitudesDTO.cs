@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ElQuateDePatty.DTOs.Combos
 {
-    /// <summary>Alta de un combo con sus grupos. Las reglas de negocio se validan en el servidor (ReglasCombo).</summary>
+    /// <summary>Alta de un combo con sus grupos.</summary>
     public class ComboCrearDTO
     {
         [Required(ErrorMessage = "El campo nombreCombo es obligatorio.")]
@@ -33,11 +33,7 @@ namespace ElQuateDePatty.DTOs.Combos
         public List<int> opciones { get; set; } = new();
     }
 
-    /// <summary>
-    /// Edición de un combo. Sin grupos, cambia solo nombre y precio. Con grupos, reemplaza toda la
-    /// composición (grupos, cantidades, mezcla y opciones). Las ventas anteriores no se alteran: guardan
-    /// su nombre, precio y productos.
-    /// </summary>
+    /// <summary>Edición de un combo.</summary>
     public class ComboActualizarDTO
     {
         [Range(1, int.MaxValue, ErrorMessage = "El campo idCombo debe ser mayor que cero.")]

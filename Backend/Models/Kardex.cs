@@ -35,7 +35,7 @@ namespace ElQuateDePatty.Models
         [Required]
         public int idUsuario { get; set; }
 
-        /// <summary>Costo unitario con que se valora el movimiento (compra en una ENTRADA; promedio vigente en lo demás).</summary>
+        /// <summary>Costo unitario con que se valora el movimiento.</summary>
         [Precision(12, 2)]
         public decimal costoUnitario { get; set; }
 
@@ -43,10 +43,7 @@ namespace ElQuateDePatty.Models
         [Precision(12, 2)]
         public decimal costoPromedio { get; set; }
 
-        /// <summary>
-        /// Solo para registrar: costo de compra que trae una ENTRADA. No se guarda; el repositorio lo usa
-        /// para calcular costoUnitario y costoPromedio (ver CostoPromedio).
-        /// </summary>
+        /// <summary>Solo para registrar: costo de compra que trae una ENTRADA.</summary>
         [NotMapped]
         public decimal? costoEntrada { get; set; }
 

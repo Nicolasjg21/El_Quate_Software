@@ -1,14 +1,4 @@
-/**
- * @file historiales.js
- * @description Módulo Historiales: órdenes pagadas y compras realizadas.
- *   - Filtros por período (hoy, ayer, últimos 7 y 30 días, semana, mes, mes anterior, año o rango)
- *     y filtros avanzados por mesa, quién atendió, método de pago, categoría, producto, montos y hora.
- *   - Exportación de reportes CSV con los mismos filtros aplicados en la tabla.
- *   - Consulta y reimpresión del comprobante de cada orden.
- *   - Registro de compras (requiere "inventario.gestionar"; la pestaña Compras también lo requiere).
- *   Los filtros se aplican en el navegador sobre los datos obtenidos de la API.
- * @requires api-negocio.js, historial-data.js, comprobante.js, data.js, auth.js
- */
+/** historiales.js: Módulo Historiales: órdenes pagadas y compras realizadas. */
 
 const HIST_ICONO_OJO = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <path d="M1.5 12S5.6 5 12 5s10.5 7 10.5 7-4.1 7-10.5 7-10.5-7-10.5-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -52,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-/* ==================== Utilidades generales ==================== */
+/* Utilidades generales */
 function abrirModal(id) { $(id).classList.add("overlay--visible"); }
 function cerrarModal(id) { $(id).classList.remove("overlay--visible"); }
 
@@ -95,13 +85,7 @@ function badgeMetodoPago(nombre) {
   return `<span class="metodo-pago metodo-pago--${claseMetodoPago(nombre)}"><span class="metodo-pago-punto"></span>${esc(nombre || "—")}</span>`;
 }
 
-/**
- * Descarga un archivo CSV en UTF-8 con BOM.
- * Usa ";" como separador porque es el separador de lista de Excel en español (Colombia).
- * @param {string} nombreArchivo
- * @param {string[]} encabezados
- * @param {Array<Array<*>>} filas
- */
+/** Descarga un archivo CSV en UTF-8 con BOM. */
 function descargarCSV(nombreArchivo, encabezados, filas) {
   const escapar = (valor) => `"${String(valor === undefined || valor === null ? "" : valor).replace(/"/g, '""')}"`;
   const lineas = [encabezados.map(escapar).join(";"), ...filas.map(fila => fila.map(escapar).join(";"))];
@@ -135,7 +119,7 @@ function filaEstadoVacio(colspan, contextoLimpiar) {
     </tr>`;
 }
 
-/* ==================== Pestañas ==================== */
+/* Pestañas */
 function configurarPestañas() {
   const tabOrdenes = $("tab-ordenes");
   const tabCompras = $("tab-compras");
@@ -156,13 +140,9 @@ function configurarPestañas() {
   tabCompras.addEventListener("click", () => { if (histEstado.puedeCompras) activar("compras"); });
 }
 
-/* ==================== Filtros ==================== */
+/* Filtros */
 
-/**
- * Lee el período, la búsqueda y los filtros avanzados de una pestaña.
- * @param {"ordenes"|"compras"} t
- * @returns {object} Filtros normalizados, incluido el rango de fechas.
- */
+/** Lee el período, la búsqueda y los filtros avanzados de una pestaña. */
 function leerFiltros(t) {
   const periodo = $("periodo-" + t).value;
   const rango = histRangoPeriodo(periodo, $("desde-" + t).value, $("hasta-" + t).value);
@@ -185,7 +165,7 @@ function leerFiltros(t) {
 const enRango = (fecha, r) => (!r.desde || fecha >= r.desde) && (!r.hasta || fecha <= r.hasta);
 const minutosDe = (txt) => { const [h, m] = txt.split(":").map(Number); return h * 60 + m; };
 
-/** Indica si la hora de una fecha está en la franja indicada. Admite franjas que cruzan la medianoche. */
+/** Indica si la hora de una fecha está en la franja indicada. */
 function enFranja(fecha, desde, hasta) {
   if (!desde && !hasta) return true;
   const x = fecha.getHours() * 60 + fecha.getMinutes();
@@ -276,7 +256,7 @@ const unicos = (lista, clave, texto, orden) => {
     .sort(orden || ((a, b) => String(a.texto).localeCompare(String(b.texto), "es", { numeric: true })));
 };
 
-/* ==================== Órdenes pagadas ==================== */
+/* Órdenes pagadas */
 function configurarOrdenes() {
   configurarFiltros("ordenes", renderOrdenes);
   $("btn-exportar-ordenes").addEventListener("click", () => abrirExportar("ordenes"));
@@ -325,10 +305,7 @@ function textoBusquedaOrden(orden, fecha) {
   ].join(" "));
 }
 
-/**
- * Aplica los filtros a las órdenes. El período se evalúa sobre la fecha de pago.
- * Los filtros de producto y categoría conservan las órdenes que contienen al menos una línea coincidente.
- */
+/** Aplica los filtros a las órdenes. */
 function filtrarOrdenes(f) {
   return histEstado.ordenes.todas.filter(o => {
     const fecha = new Date(o.fechaHora);
@@ -415,7 +392,7 @@ function abrirComprobante(orden) {
   abrirModal("overlay-comprobante");
 }
 
-/* ==================== Compras realizadas ==================== */
+/* Compras realizadas */
 function configurarCompras() {
   configurarFiltros("compras", renderCompras);
   $("btn-exportar-compras").addEventListener("click", () => abrirExportar("compras"));
@@ -499,23 +476,14 @@ function renderCompras() {
   $("tabla-compras-pie").textContent = `Mostrando ${filtradas.length} de ${todas.length} compras · Costo total: ${formatoCOP(totalCOP)}`;
 }
 
-/* ==================== Reportes ====================
-   Cada reporte recibe los documentos filtrados y devuelve { cab, filas }.
-   Los montos se exportan en pesos enteros (COP) y los porcentajes con coma decimal. */
+/* Reportes Cada reporte recibe los documentos filtrados y devuelve { cab, filas }. */
 const pesos = (v) => Math.round(Number(v) || 0);
 const porcentaje = (parte, total) => total ? (Math.round(parte / total * 1000) / 10).toString().replace(".", ",") : "0";
 const fechaCorta = (d) => histFormatoFecha(new Date(d));
 const fechaLarga = (d) => (d ? histFormatoFechaHora(new Date(d)) : "");
 const diaISO = (d) => histFechaISO(new Date(d));
 
-/**
- * Agrupa una lista y acumula valores por grupo.
- * @param {Array} lista
- * @param {Function} clave Obtiene la clave de agrupación.
- * @param {Function} inicial Crea el acumulador del grupo.
- * @param {Function} sumar Acumula un elemento en su grupo.
- * @returns {Array<object>}
- */
+/** Agrupa una lista y acumula valores por grupo. */
 function agrupar(lista, clave, inicial, sumar) {
   const m = new Map();
   lista.forEach(x => {
@@ -533,11 +501,7 @@ function lineasFiltradas(docs, f) {
     .map(i => ({ doc: d, item: i })));
 }
 
-/**
- * Catálogo de reportes por pestaña.
- * Los reportes de detalle, por producto y por categoría cuentan solo las líneas filtradas;
- * los demás suman el documento completo.
- */
+/** Catálogo de reportes por pestaña. */
 const REPORTES = {
   ordenes: [
     { id: "resumen", titulo: "Resumen de órdenes", desc: "Una fila por orden: comprobante, mesa, quién atendió, apertura, cierre, método, base, INC incluido y total.",
@@ -693,7 +657,7 @@ function abrirExportar(t) {
   abrirModal("overlay-exportar");
 }
 
-/** Genera y descarga el reporte seleccionado. El nombre del archivo incluye el tipo y el período. */
+/** Genera y descarga el reporte seleccionado. */
 function descargarReporte() {
   const t = exportando;
   const datos = histEstado[t];
@@ -740,7 +704,7 @@ function abrirDetalleCompra(id) {
   abrirModal("overlay-detalle-compra");
 }
 
-/* ==================== Registro de compras ==================== */
+/* Registro de compras */
 
 /** Opciones de productos agrupadas por categoría. */
 function opcionesProductoSelect(seleccionado) {
@@ -941,10 +905,7 @@ function actualizarResumenCompra() {
   $("resumen-costo-total").textContent = formatoCOP(validas.reduce((a, l) => a + Math.max(0, l.cantidad) * Math.max(0, l.costoUnitario), 0));
 }
 
-/**
- * Valida y registra la compra. Cantidades: enteros mayores que cero.
- * Costos: pesos enteros (COP) entre 0 y 99 999 999.
- */
+/** Valida y registra la compra. */
 async function guardarCompra() {
   if (histEstado.guardando || !histEstado.puedeCompras) return;
   document.querySelectorAll("#overlay-nueva-compra .campo-error").forEach(el => el.classList.remove("campo-error"));

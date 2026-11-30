@@ -3,20 +3,7 @@ using ElQuateDePatty.Models;
 
 namespace Backend.Tests.Ayudas;
 
-/// <summary>
-/// Datos de prueba coherentes de un bar, para verificar filtros y cálculos con resultados conocidos.
-///
-/// Usuarios: 1 Admin (activo), 2 Mesero (activo), 3 Inactivo.
-/// Mesas: 1 (Libre), 2 (Ocupada), 3 (Ocupada).
-/// Cuentas: 1 = mesa 1, Abierta, $0 · 2 = mesa 3, Cerrada, $30.000 · 3 = mesa 1, Cerrada, $90.000.
-/// Comprobantes: cuenta 2 → $30.000 en Efectivo (3 nov) · cuenta 3 → $90.000 por Nequi (5 nov).
-/// Pedidos: 1 = cuenta 1, mesero, 5 nov 21:00 · 2 = cuenta 2, mesero, 3 nov 19:30 · 3 = cuenta 3, admin, 5 nov 15:00.
-/// Productos: 1 Cerveza Águila ($5.000, mín 10) · 2 Aguardiente ($60.000, mín 2) · 3 Cerveza Club ($6.000, mín 5).
-/// Vendidos: pedido 1 → 2 Águila · pedido 2 → 6 Águila · pedido 3 → 1 Aguardiente + 5 Club.
-/// Compras: 1 = Bavaria, 1 nov: 24 Águila a $3.000 + 12 Club a $4.000 (36 artículos, $120.000)
-///          2 = Dislicores, 4 nov: 5 Aguardiente a $40.000 (5 artículos, $200.000).
-/// Stock (último kardex): Águila 16 · Aguardiente 2 (= mínimo, stock bajo) · Club sin movimientos (0).
-/// </summary>
+/// <summary>Datos de prueba coherentes de un bar, para verificar filtros y cálculos con resultados conocidos.</summary>
 public static class EscenarioBar
 {
     public static readonly DateTime Dia3 = new(2026, 11, 3);

@@ -4,10 +4,7 @@ using Xunit;
 
 namespace Backend.Tests.Services;
 
-/// <summary>
-/// Reparto del precio de un combo entre sus unidades: pesos enteros, proporcional al precio de carta,
-/// residuo por el método del mayor resto, y las líneas siempre suman exactamente el precio del combo.
-/// </summary>
+/// <summary>Pruebas del reparto del precio de un combo entre sus unidades.</summary>
 public class RepartoComboTests
 {
     private static decimal Suma(IEnumerable<ComponenteCombo> lineas) => lineas.Sum(l => l.cantidad * l.precioUnitario);

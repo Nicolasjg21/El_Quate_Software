@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// AuditoriasController.PostAuditoria: el usuario y la fecha los pone el servidor,
-/// así nadie puede registrar una auditoría a nombre de otro ni con otra fecha.
-/// </summary>
+/// <summary>El usuario y la fecha los asigna el servidor.</summary>
 public class AuditoriasRegistroTests
 {
     private readonly Mock<IAuditoriasRepository> repoMock = new();

@@ -15,10 +15,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// AutenticadorController: la tabla de decisión completa del login (R1 a R5),
-/// la protección contra enumeración de usuarios, el rehash y el logout.
-/// </summary>
+/// <summary>Pruebas del login: decisiones, enumeración de usuarios, rehash y logout.</summary>
 public class AutenticadorControllerTests
 {
     private const string mensajeGenerico = "Usuario o contraseña incorrectos.";
@@ -58,7 +55,7 @@ public class AutenticadorControllerTests
 
     private static LoginDTO Login(string email = "admin@elcuate.com", string password = "Clave123") => new() { email = email, password = password };
 
-    // ---------- Datos obligatorios ----------
+    // Datos obligatorios
 
     [Theory]
     [InlineData("", "Clave123")]
@@ -79,7 +76,7 @@ public class AutenticadorControllerTests
         (await sut.Login(null!)).Should().BeOfType<BadRequestObjectResult>();
     }
 
-    // ---------- R1: correo bloqueado ----------
+    // R1: correo bloqueado
 
     [Fact]
     public async Task Login_CorreoBloqueado_Retorna429SinConsultarLaBase()
@@ -92,7 +89,7 @@ public class AutenticadorControllerTests
         repoMock.Verify(r => r.GetUsuariosByEmail(It.IsAny<string>()), Times.Never);
     }
 
-    // ---------- R2: correo inexistente ----------
+    // R2: correo inexistente
 
     [Fact]
     public async Task Login_CorreoInexistente_Retorna401GenericoYRegistraFallo()
@@ -118,7 +115,7 @@ public class AutenticadorControllerTests
         repoMock.Verify(r => r.GetUsuariosByEmail("admin@elcuate.com"), Times.Once);
     }
 
-    // ---------- R3: contraseña incorrecta ----------
+    // R3: contraseña incorrecta
 
     [Fact]
     public async Task Login_ContrasenaIncorrecta_Retorna401ConElMismoMensajeQueCorreoInexistente()
@@ -134,7 +131,7 @@ public class AutenticadorControllerTests
         tokenMock.Verify(t => t.GenerarToken(It.IsAny<Usuarios>()), Times.Never);
     }
 
-    // ---------- R4: contraseña correcta, usuario inactivo ----------
+    // R4: contraseña correcta, usuario inactivo
 
     [Fact]
     public async Task Login_UsuarioInactivo_Retorna401InactivoSinToken()
@@ -149,7 +146,7 @@ public class AutenticadorControllerTests
         tokenMock.Verify(t => t.GenerarToken(It.IsAny<Usuarios>()), Times.Never);
     }
 
-    // ---------- R5: todo correcto ----------
+    // R5: todo correcto
 
     [Fact]
     public async Task Login_CredencialesCorrectas_Retorna200ConTokenYLimpiaIntentos()
@@ -185,7 +182,7 @@ public class AutenticadorControllerTests
         (await sut.Login(Login())).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- Logout ----------
+    // Logout
 
     [Fact]
     public void Logout_TokenConSesionYVencimiento_RevocaLaSesion()
@@ -210,7 +207,7 @@ public class AutenticadorControllerTests
         revocacionMock.Verify(r => r.Revocar(It.IsAny<string>(), It.IsAny<DateTimeOffset>()), Times.Never);
     }
 
-    // ---------- Renovar ----------
+    // Renovar
 
     private void SesionCon(long? inicio)
     {
@@ -274,7 +271,7 @@ public class AutenticadorControllerTests
         (await sut.Renovar()).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- Contraseña temporal ----------
+    // Contraseña temporal
 
     [Fact]
     public async Task Login_ContrasenaTemporalVigente_Retorna200ConLaMarcaDeCambioObligatorio()

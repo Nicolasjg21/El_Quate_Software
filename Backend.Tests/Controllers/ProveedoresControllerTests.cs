@@ -11,10 +11,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de ProveedoresController.
-/// El repositorio se reemplaza por un doble de Moq; no se usa base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias (caja blanca) de ProveedoresController.</summary>
 public class ProveedoresControllerTests
 {
     // xUnit crea una instancia nueva de esta clase por cada prueba: nadie comparte estado.

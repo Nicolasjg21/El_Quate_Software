@@ -1,18 +1,4 @@
-/**
- * @file mesas.js
- * @description Módulo Mesas: salón, cuenta de cada mesa, cobro y comprobante.
- *   Ciclo de una mesa: Libre → Ocupada (al agregar productos) → Cerrando (al cerrar la cuenta)
- *   → Libre (al registrar el pago).
- *   - Mesero y caja agregan o quitan productos y cierran la cuenta.
- *   - El cobro requiere "cobros.gestionar": muestra la vista previa del comprobante, registra con qué
- *     pagó el cliente y emite el comprobante para imprimir.
- *   - Combos: se agregan desde la pestaña "Combos" del selector, eligiendo las variantes de cada grupo.
- *     El servidor descuenta todos los componentes en una transacción; sus líneas no se editan sueltas:
- *     se quita el combo completo.
- *   - Crear, eliminar, retirar y reactivar mesas requiere "seguridad.gestionar".
- *     Una mesa con cuentas asociadas no puede eliminarse; en su lugar se retira (estado Inactiva).
- * @requires api-negocio.js, comprobante.js, data.js, auth.js
- */
+/** mesas.js: Módulo Mesas: salón, cuenta de cada mesa, cobro y comprobante. */
 
 /** Estado de la pantalla. */
 let filtroActual = "todas";
@@ -34,7 +20,7 @@ const $ = (id) => document.getElementById(id);
 document.addEventListener("DOMContentLoaded", () => {
   $("fecha-actual").textContent = fechaHoy();
 
-  // Solo los filtros del salón (data-filtro): las pestañas del selector usan el mismo estilo pero no son filtros.
+  // Solo los filtros del salón: las pestañas del selector usan el mismo estilo pero no son filtros.
   document.querySelectorAll(".filtro-btn[data-filtro]").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".filtro-btn[data-filtro]").forEach(b => b.classList.remove("filtro-btn--activo"));
@@ -89,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-/* ---------- Ventanas y avisos ---------- */
+/* Ventanas y avisos */
 function abrirModal(id) { $(id).classList.add("overlay--visible"); }
 function cerrarModal(id) {
   $(id).classList.remove("overlay--visible");
@@ -114,12 +100,7 @@ function mostrarToast(mensaje, tipo) {
   mostrarToast._t = setTimeout(() => toast.classList.remove("toast--visible"), tipo === "error" ? 4200 : 2400);
 }
 
-/**
- * Ejecuta una operación asíncrona sin solaparla con otra y muestra el mensaje de error del Backend.
- * @param {Function} operacion
- * @param {string} [textoError] Mensaje si el Backend no envía uno.
- * @returns {Promise<boolean>} true si terminó sin error.
- */
+/** Ejecuta una operación asíncrona sin solaparla con otra y muestra el mensaje de error del Backend. */
 async function ejecutar(operacion, textoError) {
   if (ocupado) return false;
   ocupado = true;
@@ -139,7 +120,7 @@ const horaDe = (iso) => {
   return d && !isNaN(d) ? d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0") : "--:--";
 };
 
-/* ---------- Salón ---------- */
+/* Salón */
 async function cargarMesas() {
   $("mesas-grid").innerHTML = `<p class="picker-vacio">Cargando mesas...</p>`;
   try {
@@ -152,7 +133,7 @@ async function cargarMesas() {
   }
 }
 
-/** Dibuja el salón y los contadores. Las mesas retiradas no se muestran ni se cuentan. */
+/** Dibuja el salón y los contadores. */
 function renderMesas() {
   const enSalon = mesas.filter(m => m.estado !== "inactiva");
   const total = enSalon.length;
@@ -235,9 +216,9 @@ async function reactivarMesa(idMesa) {
   if (ok) { mostrarToast(`Mesa ${mesa.numero} reactivada`); await cargarMesas(); }
 }
 
-/* ---------- Alta de mesas ---------- */
+/* Alta de mesas */
 
-/** Registra una mesa. Si el número pertenece a una mesa retirada, ofrece reactivarla en lugar de duplicarla. */
+/** Registra una mesa. */
 async function registrarNuevaMesa() {
   const input = $("input-numero-mesa");
   const error = $("error-numero-mesa");
@@ -274,7 +255,7 @@ async function registrarNuevaMesa() {
   if (ok) await cargarMesas();
 }
 
-/* ---------- Cuenta de la mesa ---------- */
+/* Cuenta de la mesa */
 async function abrirDetalle(idMesa) {
   mesaSeleccionada = mesas.find(m => m.idMesa === idMesa) || null;
   if (!mesaSeleccionada) return;
@@ -365,10 +346,7 @@ function renderDetalle() {
   $("btn-eliminar-mesa").hidden = !(Auth.tiene("mesas.gestionar") && mesa.estado === "libre" && !conConsumo);
 }
 
-/**
- * Combos vendidos en la cuenta con sus líneas. Si una línea apunta a un combo que no vino en la lista
- * (por ejemplo, por una carga incompleta), se agrupa igual para no perderla de vista.
- */
+/** Combos vendidos en la cuenta con sus líneas. */
 function combosDeLaCuenta() {
   if (!detalle) return [];
   const lista = (detalle.combos || []).map(c => Object.assign({}, c, { lineas: [] }));
@@ -468,10 +446,7 @@ function aplicarStocks() {
   if (detalle) detalle.stocks = [];
 }
 
-/**
- * Actualiza en el catálogo local el stock que dejó la última operación (detalle.stock),
- * sin volver a descargar el catálogo completo.
- */
+/** Actualiza en el catálogo local el stock que dejó la última operación, sin volver a descargar el catálogo completo. */
 function aplicarStock() {
   const s = detalle && detalle.stock;
   if (!s || s.stock === null || s.stock === undefined) return;
@@ -479,7 +454,7 @@ function aplicarStock() {
   if (p) { p.stock = s.stock; p.stockBajo = s.stock <= p.stockMinimo; }
 }
 
-/* ---------- Selector de productos ---------- */
+/* Selector de productos */
 async function abrirPicker() {
   $("buscar-producto-picker").value = "";
   $("lista-productos-picker").innerHTML = `<p class="picker-vacio">Cargando productos...</p>`;
@@ -553,10 +528,7 @@ function renderPickerCombos(filtroTexto) {
   });
 }
 
-/**
- * Si cada grupo tiene un solo producto, el combo se agrega de una vez; si hay variantes,
- * se abre la ventana para elegirlas.
- */
+/** Combo sin variantes: se agrega directo; con variantes: se abre la ventana de elección. */
 function elegirCombo(idCombo) {
   const combo = combosVenta.find(c => c.idCombo === idCombo);
   if (!combo) return;
@@ -578,7 +550,7 @@ function elegirCombo(idCombo) {
   abrirModal("overlay-combo");
 }
 
-/** Controles de un grupo: texto fijo (una opción), botones de opción (sin mezcla) o cantidades (con mezcla). */
+/** Controles de un grupo: texto fijo, botones de opción o cantidades. */
 function htmlGrupoCombo(g) {
   const opciones = g.opciones.filter(o => o.activo);
   const titulo = `<p class="combo-grupo-titulo">${esc(g.nombre)} · ${g.cantidad} ${g.cantidad === 1 ? "unidad" : "unidades"}</p>`;
@@ -603,7 +575,7 @@ function htmlGrupoCombo(g) {
       }).join("")}</div>`;
   }
 
-  // Con mezcla: cantidades por producto que deben sumar la cantidad del grupo. Se precargan con lo que haya.
+  // Con mezcla: cantidades por producto que deben sumar la cantidad del grupo.
   let porAsignar = g.cantidad;
   return `<div class="combo-grupo" data-grupo="${g.idGrupo}" data-tipo="mezcla" data-cantidad="${g.cantidad}">
       ${titulo}<p class="combo-grupo-ayuda" data-ayuda>Reparta las ${g.cantidad} unidades entre los productos.</p>
@@ -617,7 +589,7 @@ function htmlGrupoCombo(g) {
       }).join("")}</div>`;
 }
 
-/** Lee lo elegido en la ventana. Devuelve { elecciones } o { error }. */
+/** Lee lo elegido en la ventana. */
 function leerEleccionCombo() {
   const elecciones = [];
   for (const caja of $("combo-grupos").querySelectorAll(".combo-grupo")) {
@@ -724,9 +696,9 @@ async function agregarProductoAMesa(idProducto) {
   }
 }
 
-/* ---------- Cierre de la cuenta ---------- */
+/* Cierre de la cuenta */
 
-/** Pasa la mesa a "Cerrando". Si el usuario puede cobrar, abre de inmediato el comprobante. */
+/** Pasa la mesa a "Cerrando". */
 async function confirmarPago() {
   const mesa = mesaSeleccionada;
   const ok = await ejecutar(
@@ -751,9 +723,7 @@ async function reabrirCuenta() {
   }
 }
 
-/* ---------- Comprobante de pago ----------
-   Paso 1: vista previa del comprobante y selección del método con el que pagó el cliente.
-   Paso 2: registro del pago y comprobante emitido, con número y fecha de cierre. */
+/* Comprobante de pago Paso 1: vista previa del comprobante y selección del método con el que pagó el cliente. */
 let metodos = [];
 
 /** Comprobante registrado, disponible para imprimir. */
@@ -824,7 +794,7 @@ async function abrirCobro() {
   renderVistaPrevia();
 }
 
-/** Carga los métodos de pago. Si no hay ninguno, quien cobra puede crear uno desde la misma ventana. */
+/** Carga los métodos de pago. */
 async function cargarMetodos() {
   try {
     metodos = await Negocio.metodosPago();
@@ -884,12 +854,9 @@ async function confirmarCobro() {
   mostrarToast(`Pago registrado. Mesa ${mesa.numero} liberada`);
 }
 
-/* ---------- Eliminación de mesas ---------- */
+/* Eliminación de mesas */
 
-/**
- * Elimina la mesa. Si el Backend responde 409 (tiene cuentas asociadas), ofrece retirarla del salón
- * para conservar su historial de ventas.
- */
+/** Elimina la mesa. */
 async function eliminarMesa() {
   const mesa = mesaSeleccionada;
   let conHistorial = false;

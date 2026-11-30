@@ -25,10 +25,7 @@ namespace ElQuateDePatty.Controllers
             this.logger = logger;
         }
 
-        /// <summary>
-        /// Lista las líneas de pedido. El parámetro opcional <paramref name="idCuenta"/> limita el
-        /// resultado a las líneas de los pedidos de esa cuenta; sin él se devuelven todas, como antes.
-        /// </summary>
+        /// <summary>Lista las líneas de pedido.</summary>
         [HttpGet("GetDetallePedidos")]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]

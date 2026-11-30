@@ -80,8 +80,7 @@ namespace ElQuateDePatty.Controllers
 
                 if (usuario == null)
                 {
-                    // Se verifica contra un hash ficticio (calculado una sola vez) para igualar
-                    // el tiempo de respuesta y evitar la enumeración de usuarios por temporización.
+                    // Hash ficticio para igualar el tiempo de respuesta y evitar la enumeración de usuarios.
                     hashFicticio ??= passwordHasher.HashPassword(new Usuarios(), Guid.NewGuid().ToString());
 
                     passwordHasher.VerifyHashedPassword(new Usuarios(), hashFicticio, login.password);
@@ -187,12 +186,7 @@ namespace ElQuateDePatty.Controllers
             });
         }
 
-        /// <summary>
-        /// Renueva el token de una sesión activa: entrega uno nuevo con la misma sesión y el mismo
-        /// inicio, válido otros Jwt:ExpirationMinutes sin pasar de Jwt:SesionMaximaHoras.
-        /// Antes de llegar aquí, el middleware ya validó el token actual: usuario activo, rol,
-        /// contraseña y sesión no revocada.
-        /// </summary>
+        /// <summary>Renueva el token de una sesión activa sin superar la duración máxima de la sesión.</summary>
         [HttpPost("Renovar")]
         [PermitidoConCambioPendiente]
         [Authorize]
@@ -252,7 +246,6 @@ namespace ElQuateDePatty.Controllers
         {
             return Unauthorized(new { statusCode = 401, message = mensaje });
         }
-
 
     }
 }

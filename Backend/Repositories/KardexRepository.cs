@@ -33,22 +33,10 @@ namespace ElQuateDePatty.Repositories
             return await context.BoolAsync();
         }
 
-        /// <summary>
-        /// Registra un movimiento de inventario con el stock calculado en el servidor.
-        /// <list type="bullet">
-        /// <item>stockAnterior: stockNuevo del último movimiento del producto (0 si no tiene).</item>
-        /// <item>ENTRADA suma la cantidad, SALIDA la resta y AJUSTE fija el valor recibido en stockNuevo.</item>
-        /// <item>La fecha es la del servidor; los valores de stock y fecha enviados por el cliente se ignoran.</item>
-        /// <item>costoUnitario y costoPromedio se calculan con el promedio ponderado móvil (CostoPromedio):
-        /// una ENTRADA con costo de compra lo recalcula; lo demás se valora al promedio vigente.</item>
-        /// </list>
-        /// Un bloqueo de aplicación por producto (sp_getapplock) atiende por turnos los movimientos
-        /// simultáneos del mismo producto, de modo que cada uno parte del stock confirmado por el anterior.
-        /// </summary>
+        /// <summary>Registra un movimiento de inventario con el stock calculado en el servidor.</summary>
         public async Task<(bool registrado, int stock)> RegistrarMovimiento(Kardex kardex)
         {
-            // Con EnableRetryOnFailure, una transacción explícita debe ejecutarse dentro de la
-            // estrategia de reintentos: si la conexión falla, la operación completa se repite.
+            // Con EnableRetryOnFailure la transacción debe ejecutarse dentro de la estrategia de reintentos.
             var estrategia = context.Database.CreateExecutionStrategy();
 
             return await estrategia.ExecuteAsync<(bool registrado, int stock)>(async () =>

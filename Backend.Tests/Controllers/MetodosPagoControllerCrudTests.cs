@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de MetodosPagoController: cada acción y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// El repositorio es un doble de Moq: no se toca la base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias de MetodosPagoController: cada acción y cada camino.</summary>
 public class MetodosPagoControllerCrudTests
 {
     private readonly Mock<IMetodosPagoRepository> repoMock = new();
@@ -30,7 +26,7 @@ public class MetodosPagoControllerCrudTests
         };
     }
 
-    // ---------- GetMetodosPago ----------
+    // GetMetodosPago
 
     [Fact]
     public async Task GetMetodosPago_ConDatos_Retorna200()
@@ -62,7 +58,7 @@ public class MetodosPagoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetMetodosPagoById ----------
+    // GetMetodosPagoById
 
     [Theory]
     [InlineData(0)]
@@ -105,7 +101,7 @@ public class MetodosPagoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostMetodosPago ----------
+    // PostMetodosPago
 
     [Fact]
     public async Task PostMetodosPago_DatosValidos_GuardaYRetorna201()
@@ -159,7 +155,7 @@ public class MetodosPagoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutMetodosPago ----------
+    // PutMetodosPago
 
     [Fact]
     public async Task PutMetodosPago_DatosValidos_ActualizaYRetorna200()
@@ -239,7 +235,7 @@ public class MetodosPagoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteMetodosPago ----------
+    // DeleteMetodosPago
 
     [Fact]
     public async Task DeleteMetodosPago_Existe_EliminaYRetorna200()

@@ -27,11 +27,7 @@ namespace ElQuateDePatty.Services
         TotalDesactualizado
     }
 
-    /// <summary>
-    /// Resultado de <c>ICuentasRepository.Cobrar</c>.
-    /// <para>comprobante: el emitido (Cobrada) o el que ya existía (YaCobrada).</para>
-    /// <para>totalActual: total calculado por el servidor con las líneas de la cuenta.</para>
-    /// </summary>
+    /// <summary>Resultado de ICuentasRepository.Cobrar.</summary>
     public sealed record ResultadoCobro(
         EstadoCobro estado,
         Cuentas? cuenta = null,

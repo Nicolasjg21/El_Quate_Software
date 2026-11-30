@@ -9,13 +9,7 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>
-/// Cobro de una cuenta (CuentasRepository.Cobrar) contra el "bar de prueba" (ver EscenarioBar).
-/// Cuenta 1: mesa 1, Abierta, pedido 1 con 2 Águila a $5.000 = $10.000 (base $9.259 + INC $741).
-/// Cuentas 2 y 3: ya cobradas (comprobantes 1 y 2).
-/// La base en memoria no tiene transacciones: aquí se prueban las reglas y el resultado; el bloqueo
-/// por cuenta y el índice único se verifican en SQL Server con el script 006.
-/// </summary>
+/// <summary>Cobro de una cuenta (CuentasRepository.Cobrar) contra el "bar de prueba" (ver EscenarioBar).</summary>
 public class CobroCuentaRepositoryTests
 {
     private const int cajero = 2;

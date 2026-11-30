@@ -2,10 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Backend.Tests.Ayudas;
 
-/// <summary>
-/// Ejecuta las DataAnnotations de un DTO igual que lo hace ASP.NET antes de llegar al controlador,
-/// y devuelve los nombres de los campos que fallaron.
-/// </summary>
+/// <summary>Valida las DataAnnotations de un DTO y devuelve los campos con error.</summary>
 public static class Validar
 {
     public static List<string> Errores(object dto)

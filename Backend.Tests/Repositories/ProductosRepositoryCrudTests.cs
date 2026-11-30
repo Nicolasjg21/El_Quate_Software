@@ -7,10 +7,7 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>
-/// ProductosRepository contra una base EF Core en memoria (fake), una base nueva por prueba.
-/// Verifica que cada operación realmente lee, guarda, actualiza y borra en la base.
-/// </summary>
+/// <summary>ProductosRepository contra una base EF Core en memoria (fake), una base nueva por prueba.</summary>
 public class ProductosRepositoryCrudTests
 {
     [Fact]
@@ -86,8 +83,7 @@ public class ProductosRepositoryCrudTests
     [Fact]
     public async Task PutProductos_SinCambios_IgualDevuelveTrue()
     {
-        // Hallazgo de caja blanca: el método ignora el resultado de SaveChanges y siempre devuelve true,
-        // por eso la rama "No fue posible actualizar" del controlador nunca se ejecuta en la práctica.
+        // El método ignora el resultado de SaveChanges y siempre devuelve true.
         using var ctx = BaseDatosPrueba.Crear();
         ctx.productos.Add(new Productos { idProducto = 1, precioVenta = 5000m, cantidadMinima = 10, estado = true, idCategoria = 1, nombreProducto = "Cerveza Águila" });
         await ctx.SaveChangesAsync();

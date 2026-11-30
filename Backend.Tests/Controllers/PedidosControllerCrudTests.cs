@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de PedidosController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de PedidosController: cada acción CRUD y cada camino.</summary>
 public class PedidosControllerCrudTests
 {
     private readonly Mock<IPedidosRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class PedidosControllerCrudTests
         };
     }
 
-    // ---------- GetPedidos ----------
+    // GetPedidos
 
     [Fact]
     public async Task GetPedidos_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class PedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetPedidosById ----------
+    // GetPedidosById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class PedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostPedidos ----------
+    // PostPedidos
 
     [Fact]
     public async Task PostPedidos_DatosValidos_GuardaYRetorna201()
@@ -158,7 +155,7 @@ public class PedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutPedidos ----------
+    // PutPedidos
 
     [Fact]
     public async Task PutPedidos_DatosValidos_ActualizaYRetorna200()
@@ -237,7 +234,7 @@ public class PedidosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeletePedidos ----------
+    // DeletePedidos
 
     [Fact]
     public async Task DeletePedidos_Existe_EliminaYRetorna200()

@@ -1,14 +1,5 @@
--- =============================================================================
 -- 003 · Permisos de la Fase 2
--- Qué hace:
---   1. Asegura que existan los permisos que ahora exige el backend
---      (cobros.gestionar, inventario.gestionar, mesas.gestionar).
---   2. Se los asigna al rol Administrador si le falta alguno.
---   3. Quita mesas.gestionar al rol Cajero: crear, eliminar, renumerar, retirar y
---      reactivar mesas queda solo para el Administrador (decisión del 25-nov-2026).
--- No toca usuarios, ventas ni inventario. Se puede ejecutar más de una vez.
--- Base: ELQUATE (Azure SQL). Todo o nada (transacción).
--- =============================================================================
+-- Crea los permisos de la fase 2, los asigna al Administrador y retira mesas.gestionar al Cajero.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

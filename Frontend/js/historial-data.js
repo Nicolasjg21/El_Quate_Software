@@ -1,8 +1,4 @@
-/**
- * @file historial-data.js
- * @description Utilidades de fecha, búsqueda y períodos de tiempo del módulo Historiales.
- *   La semana inicia el lunes (convención en Colombia).
- */
+/** historial-data.js: Utilidades de fecha, búsqueda y períodos de tiempo del módulo Historiales. */
 
 function histPad(n) { return n.toString().padStart(2, "0"); }
 
@@ -58,7 +54,7 @@ function histNormalizar(texto) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-/* ---------- Períodos ---------- */
+/* Períodos */
 
 /** Etiquetas de los períodos disponibles en los filtros. */
 const HIST_PERIODOS = {
@@ -67,14 +63,7 @@ const HIST_PERIODOS = {
   anio: "Este año", todos: "Todo el historial", rango: "Rango personalizado"
 };
 
-/**
- * Rango de fechas de un período. Ambos extremos son inclusivos; null indica sin límite.
- * @param {string} clave Clave de HIST_PERIODOS.
- * @param {string} [desdeTxt] "AAAA-MM-DD", solo para el rango personalizado.
- * @param {string} [hastaTxt] "AAAA-MM-DD", solo para el rango personalizado.
- * @param {Date} [ahora] Fecha de referencia; por defecto, la actual.
- * @returns {{desde: Date|null, hasta: Date|null}}
- */
+/** Rango de fechas de un período. */
 function histRangoPeriodo(clave, desdeTxt, hastaTxt, ahora) {
   const hoy = new Date(ahora || new Date()); hoy.setHours(0, 0, 0, 0);
   const finDe = (d) => { const f = new Date(d); f.setHours(23, 59, 59, 999); return f; };

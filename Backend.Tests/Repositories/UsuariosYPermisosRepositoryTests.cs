@@ -8,13 +8,13 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>Repositorios de seguridad: usuarios (correo único, sesión en caché) y roles-permisos (llave compuesta).</summary>
+/// <summary>Repositorios de seguridad: usuarios y roles-permisos.</summary>
 public class UsuariosYPermisosRepositoryTests
 {
     private static UsuariosRepository Usuarios(ElQuateDePatty.Context.ElQuateDePattyContext ctx) =>
         new(ctx, new MemoryCache(new MemoryCacheOptions()));
 
-    // ---------- UsuariosRepository ----------
+    // UsuariosRepository
 
     [Fact]
     public async Task GetUsuarios_DevuelveLosTres()
@@ -168,7 +168,7 @@ public class UsuariosYPermisosRepositoryTests
         (await repo.ObtenerUsuarioActivoParaSesion(2)).Should().BeNull();
     }
 
-    // ---------- RolesPermisosRepository ----------
+    // RolesPermisosRepository
 
     [Fact]
     public async Task GetRolesPermisos_DevuelveLasTresAsignaciones()

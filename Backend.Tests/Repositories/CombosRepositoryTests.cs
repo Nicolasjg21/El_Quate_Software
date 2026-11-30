@@ -9,18 +9,7 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>
-/// Venta y devolución de combos (CombosRepository) contra el "bar de prueba" (ver EscenarioBar), con:
-/// <list type="bullet">
-/// <item>Combo 1 "Cubetazo 3 Águila" ($13.000): 3 × Águila (producto 1, $5.000, stock 16).</item>
-/// <item>Combo 2 "Cervezas + Aguardiente" ($68.000): 2 cervezas a elegir entre Águila y Club (se pueden
-/// mezclar) + 1 Aguardiente (producto 2, $60.000, stock 2). Club (producto 3, $6.000) recibe 10 unidades.</item>
-/// <item>Combo 3 "Combo inactivo" (desactivado).</item>
-/// <item>Mesa 4 libre con la cuenta 4 abierta y el pedido 4 vacío.</item>
-/// </list>
-/// La cuenta 1 (mesa 1, pedido 1) ya tiene 2 Águila sueltas ($10.000). La cuenta 2 está cerrada.
-/// La base en memoria no tiene transacciones: el bloqueo por producto se verifica en SQL Server.
-/// </summary>
+/// <summary>Venta y devolución de combos contra el "bar de prueba", con: La cuenta 1 ya tiene 2 Águila sueltas.</summary>
 public class CombosRepositoryTests
 {
     private const int mesero = 2;
@@ -83,7 +72,7 @@ public class CombosRepositoryTests
             .OrderByDescending(k => k.fecha).ThenByDescending(k => k.idMovimiento)
             .Select(k => k.stockNuevo).FirstOrDefaultAsync();
 
-    // ---------- Agregar ----------
+    // Agregar
 
     [Fact]
     public async Task AgregarCombo_DescuentaElStockYRegistraLasLineasConElPrecioRepartido()
@@ -240,7 +229,7 @@ public class CombosRepositoryTests
             .Should().Be(EstadoVentaCombo.PedidoNoExiste);
     }
 
-    // ---------- Quitar ----------
+    // Quitar
 
     [Fact]
     public async Task QuitarCombo_DevuelveElStockYBorraSusLineas()
@@ -299,7 +288,7 @@ public class CombosRepositoryTests
         (await new CombosRepository(ctx).QuitarCombo(99, mesero)).estado.Should().Be(EstadoVentaCombo.ComboVendidoNoExiste);
     }
 
-    // ---------- Consultas ----------
+    // Consultas
 
     [Fact]
     public async Task Listar_SoloActivos_NoIncluyeLosDesactivados()
@@ -337,7 +326,7 @@ public class CombosRepositoryTests
         (await repo.NombreEnUso("Cubetazo 3 Águila", 1)).Should().BeFalse();
     }
 
-    // ---------- Reemplazar la composición ----------
+    // Reemplazar la composición
 
     [Fact]
     public async Task ReemplazarComposicion_CambiaGruposYOpcionesSinTocarLasVentas()

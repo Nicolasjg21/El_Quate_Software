@@ -191,11 +191,7 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        /// <summary>
-        /// Ocupar y liberar una mesa es parte de la atención y lo hace cualquier rol.
-        /// Cambiar su número, retirarla (Inactiva) o reactivarla es administración del salón
-        /// y exige mesas.gestionar.
-        /// </summary>
+        /// <summary>Ocupar y liberar una mesa es parte de la atención y lo hace cualquier rol.</summary>
         [HttpPut("PutMesa")]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
@@ -341,7 +337,6 @@ namespace ElQuateDePatty.Controllers
             });
         }
     
-
         private static bool EsInactiva(string? estado)
         {
             return string.Equals(estado?.Trim(), estadoInactiva, StringComparison.OrdinalIgnoreCase);

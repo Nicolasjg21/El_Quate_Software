@@ -1,12 +1,4 @@
-/**
- * @file dashboard.js
- * @description Panel Principal (requiere "auditorias.consultar"). Resumen de los últimos 7 días
- *   frente a los 7 anteriores, tendencia de ventas y órdenes, ingresos por categoría y productos
- *   más vendidos en el período elegido, y estado del inventario con búsqueda.
- *   Las gráficas se dibujan como SVG generado con JavaScript: se adaptan al ancho del panel y se
- *   vuelven a dibujar al cambiar el tamaño de la ventana.
- * @requires api-negocio.js, data.js, auth.js
- */
+/** dashboard.js: Panel Principal (requiere "auditorias.consultar"). */
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -14,7 +6,7 @@
   let ordenes = [];          // órdenes pagadas con sus líneas (producto, categoría, cantidad, precio)
   let desdeTendencia = null; // primer día de la gráfica de tendencia
 
-  /* ---------- Utilidades ---------- */
+  /* Utilidades */
   const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
   const NS = "http://www.w3.org/2000/svg";
   const inicioDia = (f) => { const d = new Date(f); d.setHours(0, 0, 0, 0); return d; };
@@ -113,9 +105,7 @@
     }
   }
 
-  /* ==========================================================================
-     SVG: utilidades de dibujo
-     ========================================================================== */
+  /* SVG: utilidades de dibujo */
 
   /** Crea un elemento SVG con sus atributos (y texto opcional). */
   function el(tag, attrs, texto) {
@@ -150,10 +140,7 @@
     return n.toLocaleString("es-CO", { maximumFractionDigits: 1 });
   }
 
-  /**
-   * Curva suave que pasa por todos los puntos sin inventar subidas ni bajadas entre ellos
-   * (interpolación cúbica monótona de Fritsch-Carlson).
-   */
+  /** Curva suave que pasa por todos los puntos sin inventar subidas ni bajadas entre ellos. */
   function curva(pts) {
     const n = pts.length;
     if (!n) return "";
@@ -175,9 +162,7 @@
     return d;
   }
 
-  /* ==========================================================================
-     Tendencia de ventas y órdenes (últimos 7 días)
-     ========================================================================== */
+  /* Tendencia de ventas y órdenes (últimos 7 días) */
   function dibujarTendencia() {
     const cont = $("chart-tendencia");
     const dias = [];
@@ -232,9 +217,7 @@
     cont.replaceChildren(svg);
   }
 
-  /* ==========================================================================
-     Ingresos por categoría y productos más vendidos (período elegido)
-     ========================================================================== */
+  /* Ingresos por categoría y productos más vendidos (período elegido) */
 
   /** Rango [desde, hasta) del período seleccionado: últimos 7 días, últimos 30 días o este año. */
   function rangoPeriodo(valor) {
@@ -274,10 +257,7 @@
     dibujarTop(productos.slice(0, 5), etiqueta);
   }
 
-  /**
-   * Barras verticales: valores a la izquierda, categorías abajo. Muestra las 4 categorías con más
-   * ingresos; si hay más, el resto se suma en "Otras" para que los nombres quepan debajo de cada barra.
-   */
+  /** Barras verticales: valores a la izquierda, categorías abajo. */
   function dibujarCategorias(cats, etiqueta) {
     const cont = $("chart-categorias");
     const top = cats.length > 5

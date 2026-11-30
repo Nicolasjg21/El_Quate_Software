@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de RolesController: cada acción y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// El repositorio es un doble de Moq: no se toca la base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias de RolesController: cada acción y cada camino.</summary>
 public class RolesControllerCrudTests
 {
     private readonly Mock<IRolesRepository> repoMock = new();
@@ -30,7 +26,7 @@ public class RolesControllerCrudTests
         };
     }
 
-    // ---------- GetRoles ----------
+    // GetRoles
 
     [Fact]
     public async Task GetRoles_ConDatos_Retorna200()
@@ -62,7 +58,7 @@ public class RolesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetRolesById ----------
+    // GetRolesById
 
     [Theory]
     [InlineData(0)]
@@ -105,7 +101,7 @@ public class RolesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostRoles ----------
+    // PostRoles
 
     [Fact]
     public async Task PostRoles_DatosValidos_GuardaYRetorna201()
@@ -159,7 +155,7 @@ public class RolesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutRoles ----------
+    // PutRoles
 
     [Fact]
     public async Task PutRoles_DatosValidos_ActualizaYRetorna200()
@@ -239,7 +235,7 @@ public class RolesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteRoles ----------
+    // DeleteRoles
 
     [Fact]
     public async Task DeleteRoles_Existe_EliminaYRetorna200()

@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de ComprobantesController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de ComprobantesController: cada acción CRUD y cada camino.</summary>
 public class ComprobantesControllerCrudTests
 {
     private readonly Mock<IComprobantesRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class ComprobantesControllerCrudTests
         };
     }
 
-    // ---------- GetComprobantes ----------
+    // GetComprobantes
 
     [Fact]
     public async Task GetComprobantes_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class ComprobantesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetComprobanteById ----------
+    // GetComprobanteById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class ComprobantesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostComprobante ----------
+    // PostComprobante
 
     [Fact]
     public async Task PostComprobante_DatosValidos_GuardaYRetorna200()
@@ -158,7 +155,7 @@ public class ComprobantesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutComprobante ----------
+    // PutComprobante
 
     [Fact]
     public async Task PutComprobante_DatosValidos_ActualizaYRetorna200()
@@ -237,7 +234,7 @@ public class ComprobantesControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteComprobante ----------
+    // DeleteComprobante
 
     [Fact]
     public async Task DeleteComprobante_Existe_EliminaYRetorna200()

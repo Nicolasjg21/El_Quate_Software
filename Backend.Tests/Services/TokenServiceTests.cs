@@ -106,7 +106,7 @@ public class TokenServiceTests
         s1.Should().NotBe(s2);   // así un logout solo revoca esa sesión
     }
 
-    // ---------- Sesión renovable ----------
+    // Sesión renovable
 
     [Fact]
     public void GenerarToken_LlevaElInicioDeSesion()

@@ -7,10 +7,7 @@ using System.Text;
 
 namespace ElQuateDePatty.Services
 {
-    /// <summary>
-    /// Emite los JWT de sesión. Cada token dura Jwt:ExpirationMinutes y se puede renovar
-    /// mientras el usuario trabaja, sin pasar de Jwt:SesionMaximaHoras desde el inicio de sesión.
-    /// </summary>
+    /// <summary>Emite los JWT de sesión.</summary>
     public sealed class TokenService : ITokenService
     {
         private readonly JwtSettings jwtSettings;

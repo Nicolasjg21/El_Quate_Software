@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de CategoriasController: cada acción y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// El repositorio es un doble de Moq: no se toca la base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias de CategoriasController: cada acción y cada camino.</summary>
 public class CategoriasControllerCrudTests
 {
     private readonly Mock<ICategoriasRepository> repoMock = new();
@@ -30,7 +26,7 @@ public class CategoriasControllerCrudTests
         };
     }
 
-    // ---------- GetCategorias ----------
+    // GetCategorias
 
     [Fact]
     public async Task GetCategorias_ConDatos_Retorna200()
@@ -62,7 +58,7 @@ public class CategoriasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetCategoriaById ----------
+    // GetCategoriaById
 
     [Theory]
     [InlineData(0)]
@@ -105,7 +101,7 @@ public class CategoriasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostCategoria ----------
+    // PostCategoria
 
     [Fact]
     public async Task PostCategoria_DatosValidos_GuardaYRetorna200()
@@ -159,7 +155,7 @@ public class CategoriasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutCategoria ----------
+    // PutCategoria
 
     [Fact]
     public async Task PutCategoria_DatosValidos_ActualizaYRetorna200()
@@ -239,7 +235,7 @@ public class CategoriasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteCategoria ----------
+    // DeleteCategoria
 
     [Fact]
     public async Task DeleteCategoria_Existe_EliminaYRetorna200()

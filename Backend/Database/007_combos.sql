@@ -1,19 +1,6 @@
--- =============================================================================
 -- 007 · Combos con variantes (Fase 3)
--- Qué hace, en una sola transacción:
---   1. Crea las tablas Combos, ComboGrupos, ComboOpciones y PedidoCombos, con llaves, índices y CHECK.
---   2. Agrega DetallePedidos.idPedidoCombo (NULL en las ventas sueltas) con su llave foránea.
---   3. Crea el permiso combos.gestionar y lo asigna a los roles que tienen seguridad.gestionar.
---   4. Carga los 49 combos de la carta (hoja "Combos" del inventario), con sus grupos y opciones.
---      Solo si la tabla Combos está vacía (no duplica si se ejecuta otra vez).
---   5. Verifica: todos los productos existen, 49 combos / 81 grupos / 120 opciones, y ningún combo
---      cuesta más que sus productos por separado (opción más barata de cada grupo).
--- Modo:
---   'ENSAYO'     -> hace todo, muestra el resultado y DESHACE (ROLLBACK). Úselo primero.
---   'DEFINITIVO' -> hace todo y CONFIRMA (COMMIT).
--- ORDEN DE DESPLIEGUE: ejecute este script en DEFINITIVO ANTES de arrancar el backend nuevo.
--- Requisito: respaldo .bacpac reciente. Base: ELQUATE (Azure SQL). Se puede ejecutar más de una vez.
--- =============================================================================
+-- Crea las tablas de combos y el permiso combos.gestionar, y carga los 49 combos de la carta.
+-- @Modo: 'ENSAYO' muestra el resultado y revierte; 'DEFINITIVO' confirma los cambios.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

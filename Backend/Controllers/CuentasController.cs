@@ -26,10 +26,7 @@ namespace ElQuateDePatty.Controllers
             this.logger = logger;
         }
 
-        /// <summary>
-        /// Lista las cuentas. El parámetro opcional <paramref name="estado"/> (por ejemplo, Abierta)
-        /// limita el resultado a ese estado; sin él se devuelven todas las cuentas, como antes.
-        /// </summary>
+        /// <summary>Lista las cuentas.</summary>
         [HttpGet("GetCuentas")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -209,18 +206,7 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        /// <summary>
-        /// Cobra una cuenta en una sola transacción del servidor: emite el comprobante (con base e INC),
-        /// cierra la cuenta, marca los pedidos como pagados, libera la mesa y registra la auditoría.
-        /// Si algo falla no queda nada a medias, y una cuenta nunca se cobra dos veces.
-        /// <list type="bullet">
-        /// <item>200: cobrada; data trae el comprobante.</item>
-        /// <item>409 CUENTA_YA_COBRADA: ya tenía comprobante; data trae el existente (un reintento
-        /// después de un corte de red llega aquí y no duplica el pago).</item>
-        /// <item>409 TOTAL_DESACTUALIZADO: la cuenta cambió mientras se cobraba; totalActual trae el total vigente.</item>
-        /// <item>409 CUENTA_NO_ABIERTA, 404 cuenta inexistente, 400 sin productos o método inexistente.</item>
-        /// </list>
-        /// </summary>
+        /// <summary>Cobra una cuenta en una sola transacción y emite su comprobante.</summary>
         [HttpPost("Cobrar")]
         [RequierePermiso(PermisosSistema.cobrosGestionar)]
         [ProducesResponseType(StatusCodes.Status200OK)]

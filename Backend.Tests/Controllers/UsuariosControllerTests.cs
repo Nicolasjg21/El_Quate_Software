@@ -16,12 +16,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// UsuariosController (bloque 2.12): reglas de quién administra a quién, auditoría en la misma
-/// transacción, perfil propio, cambio y restablecimiento de contraseña.
-/// Soporte = 15, administradora principal = 1 (usuario de la sesión por defecto), otro administrador = 7.
-/// Rol 1 = administrador (tiene usuarios.gestionar); roles 2 y 3 = empleados.
-/// </summary>
+/// <summary>Pruebas de UsuariosController.</summary>
 public class UsuariosControllerTests
 {
     private const int soporte = 15, patricia = 1, otroAdmin = 7;
@@ -106,9 +101,7 @@ public class UsuariosControllerTests
         repoMock.Verify(r => r.EliminarConAuditoria(It.IsAny<Usuarios>(), It.IsAny<Auditorias>()), Times.Never);
     }
 
-    // =====================================================================
     // GetUsuarios
-    // =====================================================================
 
     [Fact]
     public async Task GetUsuarios_ConUsuariosGestionar_DevuelveLasAccionesPermitidasPorUsuario()
@@ -159,9 +152,7 @@ public class UsuariosControllerTests
         (await sut.GetUsuarios()).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // =====================================================================
     // GetUsuariosById
-    // =====================================================================
 
     [Fact]
     public async Task GetUsuariosById_PropioSinPermiso_Retorna200SinExponerLaContrasena()
@@ -206,9 +197,7 @@ public class UsuariosControllerTests
         (await sut.GetUsuariosById(99)).Should().BeOfType<NotFoundObjectResult>();
     }
 
-    // =====================================================================
     // MiPerfil
-    // =====================================================================
 
     [Theory]
     [InlineData(patricia, true)]
@@ -258,9 +247,7 @@ public class UsuariosControllerTests
         (await sut.PutMiPerfil(new MiPerfilActualizarDTO())).Should().BeOfType<BadRequestObjectResult>();
     }
 
-    // =====================================================================
     // PostUsuarios
-    // =====================================================================
 
     [Fact]
     public async Task PostUsuarios_DatosValidos_GuardaConHashYAuditoriaEnLaMismaOperacion()
@@ -331,9 +318,7 @@ public class UsuariosControllerTests
         (await sut.PostUsuarios(NuevoDto())).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // =====================================================================
     // PutUsuarios
-    // =====================================================================
 
     [Fact]
     public async Task PutUsuarios_AdministradoraEditaEmpleado_ActualizaConAuditoriaAntesYDespues()
@@ -432,9 +417,7 @@ public class UsuariosControllerTests
         (await sut.PutUsuarios(5, EditarDto())).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // =====================================================================
     // CambiarPassword (solo la propia)
-    // =====================================================================
 
     [Fact]
     public async Task CambiarPassword_Propia_ActualizaAuditaYEntregaTokenNuevo()
@@ -549,9 +532,7 @@ public class UsuariosControllerTests
         (await sut.CambiarPassword(patricia, Cambio())).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // =====================================================================
     // RestablecerPassword
-    // =====================================================================
 
     [Fact]
     public async Task RestablecerPassword_AdministradoraAEmpleado_GeneraTemporalQueVenceEn24Horas()
@@ -616,9 +597,7 @@ public class UsuariosControllerTests
         (await sut.RestablecerPassword(5)).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // =====================================================================
     // DeleteUsuarios
-    // =====================================================================
 
     [Fact]
     public async Task DeleteUsuarios_AdministradoraEliminaEmpleado_EliminaConAuditoria()

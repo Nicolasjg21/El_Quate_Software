@@ -82,12 +82,7 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        /// <summary>
-        /// Registra un movimiento de inventario. El servidor calcula stockAnterior, stockNuevo y fecha
-        /// a partir del último movimiento del producto; los valores enviados en esos campos se ignoran,
-        /// salvo stockNuevo en un AJUSTE, que exige el permiso inventario.gestionar.
-        /// Responde 409 si una salida supera el stock disponible.
-        /// </summary>
+        /// <summary>Registra un movimiento de inventario.</summary>
         [HttpPost("PostKardex")]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]

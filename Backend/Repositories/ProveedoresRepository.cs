@@ -51,27 +51,21 @@ namespace ElQuateDePatty.Repositories
         {
             var query = context.proveedores.AsNoTracking().AsQueryable();
 
-            // -----------------------------------------
-            // 1. FILTRO POR NOMBRE
-            // -----------------------------------------
+            // 1.
             if (!string.IsNullOrWhiteSpace(filtro.nombreProveedor))
             {
                 query = query.Where(p =>
                     p.nombreProveedor.Contains(filtro.nombreProveedor));
             }
 
-            // -----------------------------------------
-            // 2. FILTRO POR TELÉFONO
-            // -----------------------------------------
+            // 2.
             if (!string.IsNullOrWhiteSpace(filtro.telefono))
             {
                 query = query.Where(p =>
                     p.telefono.Contains(filtro.telefono));
             }
 
-            // -----------------------------------------
-            // 3. FILTRO POR DIRECCIÓN
-            // -----------------------------------------
+            // 3.
             if (!string.IsNullOrWhiteSpace(filtro.direccion))
             {
                 query = query.Where(p =>

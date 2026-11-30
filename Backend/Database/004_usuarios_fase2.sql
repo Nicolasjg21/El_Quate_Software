@@ -1,20 +1,6 @@
--- =============================================================================
 -- 004 · Usuarios (Fase 2, bloque 2.12)
--- Qué hace, en una sola transacción:
---   1. Agrega a Usuarios:
---        debeCambiarPassword   bit NOT NULL DEFAULT 0  -> true mientras tenga una clave temporal
---        passwordTemporalExpira datetime2(0) NULL      -> vencimiento de la clave temporal (UTC)
---   2. Garantiza que el correo sea único con el índice UX_Usuarios_email.
---      Antes verifica que no haya correos vacíos ni repetidos; si los hay, se detiene sin cambiar
---      nada y los muestra. Ajusta la columna email a 254 caracteres, el límite que valida la
---      aplicación (hoy es varchar(100): un correo de más de 100 caracteres fallaría al guardar).
--- Modo:
---   'ENSAYO'     -> hace todo, muestra el resultado y DESHACE (ROLLBACK). Úselo primero.
---   'DEFINITIVO' -> hace todo y CONFIRMA (COMMIT).
--- ORDEN DE DESPLIEGUE: ejecute este script en DEFINITIVO ANTES de publicar el backend nuevo.
--- El backend anterior ignora las columnas nuevas; el nuevo falla si no existen.
--- Requisito: respaldo .bacpac reciente. Base: ELQUATE (Azure SQL). Se puede ejecutar más de una vez.
--- =============================================================================
+-- Agrega a Usuarios las columnas de contraseña temporal y el índice único de correo.
+-- @Modo: 'ENSAYO' muestra el resultado y revierte; 'DEFINITIVO' confirma los cambios.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

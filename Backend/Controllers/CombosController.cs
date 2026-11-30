@@ -10,10 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ElQuateDePatty.Controllers
 {
-    /// <summary>
-    /// Combos: consulta (todos), administración (combos.gestionar) y venta en las mesas (cualquier rol con sesión,
-    /// igual que agregar un producto suelto). Un combo no tiene stock propio: al venderlo se descuentan sus componentes.
-    /// </summary>
+    /// <summary>Combos: consulta, administración y venta en las mesas.</summary>
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
@@ -28,7 +25,7 @@ namespace ElQuateDePatty.Controllers
             this.logger = logger;
         }
 
-        // ==================== Consulta ====================
+        // Consulta
 
         /// <summary>Lista los combos con sus grupos y opciones. soloActivos=true para vender.</summary>
         [HttpGet("GetCombos")]
@@ -98,9 +95,9 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        // ==================== Administración ====================
+        // Administración
 
-        /// <summary>Crea un combo con sus grupos. Su precio no puede superar lo que cuestan sus productos por separado.</summary>
+        /// <summary>Crea un combo con sus grupos.</summary>
         [HttpPost("PostCombo")]
         [RequierePermiso(PermisosSistema.combosGestionar)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -147,10 +144,7 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        /// <summary>
-        /// Cambia nombre y precio; si trae grupos, reemplaza también la composición (grupos, cantidades, mezcla
-        /// y opciones). El precio se valida contra los precios actuales de los productos.
-        /// </summary>
+        /// <summary>Cambia nombre y precio; si trae grupos, reemplaza también la composición.</summary>
         [HttpPut("PutCombo")]
         [RequierePermiso(PermisosSistema.combosGestionar)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -228,7 +222,7 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        /// <summary>Activa o desactiva un combo. Un combo con ventas no se borra: se desactiva.</summary>
+        /// <summary>Activa o desactiva un combo.</summary>
         [HttpPut("CambiarEstado")]
         [RequierePermiso(PermisosSistema.combosGestionar)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -277,12 +271,9 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        // ==================== Venta en la mesa ====================
+        // Venta en la mesa
 
-        /// <summary>
-        /// Vende un combo en el pedido de una mesa, con lo elegido en cada grupo. Una sola transacción:
-        /// si falta stock de un componente, no se vende nada (409).
-        /// </summary>
+        /// <summary>Vende un combo en el pedido de una mesa, con lo elegido en cada grupo.</summary>
         [HttpPost("AgregarCombo")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -344,7 +335,7 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        // ==================== Apoyo ====================
+        // Apoyo
 
         /// <summary>Traduce un resultado de venta que no se pudo completar a su código HTTP.</summary>
         private IActionResult RespuestaVenta(ResultadoVentaCombo r)

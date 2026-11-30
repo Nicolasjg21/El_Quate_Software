@@ -14,10 +14,7 @@ namespace ElQuateDePatty.Repositories
             this.context = context;
         }
 
-        /// <summary>
-        /// Lista las líneas de pedido. El filtro por cuenta se resuelve en la base de datos a través
-        /// del pedido de cada línea, de modo que solo viajan las líneas de la cuenta solicitada.
-        /// </summary>
+        /// <summary>Lista las líneas de pedido.</summary>
         public async Task<List<DetallePedidos>> GetDetallePedidos(int? idCuenta = null)
         {
             var consulta = context.detallePedidos.AsNoTracking();

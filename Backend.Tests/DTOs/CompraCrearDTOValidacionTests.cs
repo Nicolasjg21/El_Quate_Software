@@ -5,10 +5,7 @@ using Xunit;
 
 namespace Backend.Tests.DTOs;
 
-/// <summary>
-/// Reglas de validación de CompraCrearDTO: cada regla se prueba en su borde (valor límite)
-/// y justo por fuera. Una prueba inválida verifica además que el error sea en ESE campo.
-/// </summary>
+/// <summary>Reglas de validación de CompraCrearDTO: cada regla se prueba en su borde y justo por fuera.</summary>
 public class CompraCrearDTOValidacionTests
 {
     private static CompraCrearDTO Valido() => new() { idProveedor = 1, fecha = new DateTime(2026, 11, 5), total = 120000m };

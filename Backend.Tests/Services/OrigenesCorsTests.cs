@@ -3,10 +3,7 @@ using FluentAssertions;
 
 namespace Backend.Tests.Services;
 
-/// <summary>
-/// Caja blanca de OrigenesCors.Resolver: cubre los 3 caminos (hay orígenes, Development sin orígenes,
-/// otro entorno sin orígenes). Confirma que nunca se permite "cualquier origen" (Sonar S5122).
-/// </summary>
+/// <summary>Caja blanca de OrigenesCors.Resolver: cubre los 3 caminos.</summary>
 public class OrigenesCorsTests
 {
     [Fact]

@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de ComprasController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de ComprasController: cada acción CRUD y cada camino.</summary>
 public class ComprasControllerCrudTests
 {
     private readonly Mock<IComprasRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class ComprasControllerCrudTests
         };
     }
 
-    // ---------- GetCompras ----------
+    // GetCompras
 
     [Fact]
     public async Task GetCompras_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class ComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetCompraById ----------
+    // GetCompraById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class ComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostCompra ----------
+    // PostCompra
 
     [Fact]
     public async Task PostCompra_DatosValidos_GuardaYRetorna200()
@@ -158,7 +155,7 @@ public class ComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutCompra ----------
+    // PutCompra
 
     [Fact]
     public async Task PutCompra_DatosValidos_ActualizaYRetorna200()
@@ -237,7 +234,7 @@ public class ComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteCompra ----------
+    // DeleteCompra
 
     [Fact]
     public async Task DeleteCompra_Existe_EliminaYRetorna200()
