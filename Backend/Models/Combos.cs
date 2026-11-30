@@ -4,10 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ElQuateDePatty.Models
 {
-    /// <summary>
-    /// Combo o paquete: se vende como una unidad, pero no tiene stock propio. Al venderlo se descuentan
-    /// del inventario los productos elegidos en cada uno de sus grupos.
-    /// </summary>
+    /// <summary>Combo o paquete: se vende como una unidad, pero no tiene stock propio.</summary>
     public class Combos
     {
         [Key]

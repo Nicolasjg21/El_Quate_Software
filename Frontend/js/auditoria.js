@@ -1,10 +1,4 @@
-/**
- * @file auditoria.js
- * @description Módulo Auditoría (requiere "auditorias.consultar"). Solo consulta: búsqueda,
- *   filtros por módulo, acción, usuario y fechas, paginación y detalle con la comparación
- *   de datos anteriores y nuevos.
- * @requires auditoria-data.js, admin-ui.js, data.js, auth.js
- */
+/** auditoria.js: Módulo Auditoría (requiere "auditorias.consultar"). */
 
 /** Registros por página. */
 const POR_PAGINA = 8;
@@ -52,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const pad = (n) => String(n).padStart(2, "0");
 
-/* ---------- Formato ---------- */
+/* Formato */
 function partesFecha(iso) {
   if (!iso) return { dia: "", hora: "", solofecha: "" };
   const [f, h] = iso.split("T");
@@ -66,7 +60,7 @@ function claseAccion(accion) {
   return { INSERT: "accion--insert", UPDATE: "accion--update", DELETE: "accion--delete" }[accion] || "accion--acceso";
 }
 
-/* ---------- Consulta ---------- */
+/* Consulta */
 function cargarRegistros() {
   $("tabla-auditoria").innerHTML = filaMensaje("Cargando registros de auditoría...");
   $("conteo-registros").textContent = "Cargando...";
@@ -99,7 +93,7 @@ function poblarFiltros() {
   $("filtro-usuario").innerHTML = `<option value="">Todos</option>` + usuarios.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
 }
 
-/* ---------- Búsqueda y filtros ---------- */
+/* Búsqueda y filtros */
 
 /** Texto indexado para la búsqueda: incluye nombres naturales, códigos y valores; los montos coinciden con o sin formato. */
 function textoBuscable(r) {
@@ -131,7 +125,7 @@ function hayCriterios() {
   return !!(normalizar(textoBusqueda) || f.tabla || f.accion || f.usuario || f.desde || f.hasta);
 }
 
-/** Aplica los filtros del formulario. Valida que la fecha inicial no sea posterior a la final. */
+/** Aplica los filtros del formulario. */
 function aplicarFiltros() {
   limpiarErrores($("form-filtros"));
   const desde = $("filtro-desde").value;
@@ -161,7 +155,7 @@ function limpiarFiltros() {
   renderTabla();
 }
 
-/* ---------- Tabla y paginación ---------- */
+/* Tabla y paginación */
 function filaMensaje(texto, botonHTML, error) {
   const boton = botonHTML ? `<div>${botonHTML}</div>` : "";
   return `<tr class="fila-mensaje"><td colspan="7" class="estado-tabla${error ? " estado-tabla--error" : ""}"><p>${esc(texto)}</p>${boton}</td></tr>`;
@@ -222,9 +216,9 @@ function renderPie(total, paginas) {
   nav.innerHTML = html;
 }
 
-/* ---------- Detalle ---------- */
+/* Detalle */
 
-/** Bloque de datos del detalle. Con "contraste", resalta los campos que cambiaron. */
+/** Bloque de datos del detalle. */
 function bloqueDatos(titulo, tipo, datos, contraste) {
   const filas = Object.entries(datos).map(([k, v]) => {
     const cambio = contraste && contraste[k] !== v;
@@ -233,7 +227,7 @@ function bloqueDatos(titulo, tipo, datos, contraste) {
   return `<div class="bloque-datos bloque-datos--${tipo}"><p class="bloque-datos-titulo">${esc(titulo)}</p><div class="datos-lista">${filas}</div></div>`;
 }
 
-/** Muestra el detalle. En una modificación se comparan los datos anteriores con los nuevos. */
+/** Muestra el detalle. */
 function abrirDetalle(id) {
   const r = registros.find(x => x.idAuditoria === id);
   if (!r) return;

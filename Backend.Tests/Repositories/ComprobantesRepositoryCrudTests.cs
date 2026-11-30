@@ -7,10 +7,7 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>
-/// ComprobantesRepository contra una base EF Core en memoria (fake), una base nueva por prueba.
-/// Verifica que cada operación realmente lee, guarda, actualiza y borra en la base.
-/// </summary>
+/// <summary>ComprobantesRepository contra una base EF Core en memoria (fake), una base nueva por prueba.</summary>
 public class ComprobantesRepositoryCrudTests
 {
     [Fact]
@@ -86,8 +83,7 @@ public class ComprobantesRepositoryCrudTests
     [Fact]
     public async Task PutComprobantes_SinCambios_IgualDevuelveTrue()
     {
-        // Hallazgo de caja blanca: el método ignora el resultado de SaveChanges y siempre devuelve true,
-        // por eso la rama "No fue posible actualizar" del controlador nunca se ejecuta en la práctica.
+        // El método ignora el resultado de SaveChanges y siempre devuelve true.
         using var ctx = BaseDatosPrueba.Crear();
         ctx.comprobantes.Add(new Comprobantes { idComprobante = 1, idCuenta = 1, idMetodo = 1, fecha = new DateTime(2026, 11, 5, 20, 0, 0), total = 50000m });
         await ctx.SaveChangesAsync();

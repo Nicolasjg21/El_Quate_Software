@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de DetalleComprasController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de DetalleComprasController: cada acción CRUD y cada camino.</summary>
 public class DetalleComprasControllerCrudTests
 {
     private readonly Mock<IDetalleComprasRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class DetalleComprasControllerCrudTests
         };
     }
 
-    // ---------- GetDetalleCompras ----------
+    // GetDetalleCompras
 
     [Fact]
     public async Task GetDetalleCompras_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class DetalleComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetDetalleCompraById ----------
+    // GetDetalleCompraById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class DetalleComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostDetalleCompra ----------
+    // PostDetalleCompra
 
     [Fact]
     public async Task PostDetalleCompra_DatosValidos_GuardaYRetorna200()
@@ -158,7 +155,7 @@ public class DetalleComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutDetalleCompra ----------
+    // PutDetalleCompra
 
     [Fact]
     public async Task PutDetalleCompra_DatosValidos_ActualizaYRetorna200()
@@ -237,7 +234,7 @@ public class DetalleComprasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteDetalleCompra ----------
+    // DeleteDetalleCompra
 
     [Fact]
     public async Task DeleteDetalleCompra_Existe_EliminaYRetorna200()

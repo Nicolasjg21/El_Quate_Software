@@ -8,11 +8,7 @@ namespace ElQuateDePatty.Repositories
 {
     public class UsuariosRepository : IUsuariosRepository
     {
-        /// <summary>
-        /// Vigencia en memoria de los datos de sesión (estado, rol y hash de contraseña).
-        /// La validación del token se ejecuta en cada petición; dentro de este intervalo se
-        /// reutiliza la última lectura en lugar de consultar la base de datos.
-        /// </summary>
+        /// <summary>Vigencia en memoria de los datos de sesión (estado, rol y hash de contraseña).</summary>
         private static readonly TimeSpan duracionCacheSesion = TimeSpan.FromSeconds(30);
 
         private readonly ElQuateDePattyContext context;
@@ -44,10 +40,6 @@ namespace ElQuateDePatty.Repositories
             return await context.BoolAsync();
         }
 
-        /// <remarks>
-        /// Toda modificación de un usuario (edición, cambio de contraseña o renovación del hash
-        /// en el inicio de sesión) descarta sus datos de sesión en memoria.
-        /// </remarks>
         public async Task<bool> PutUsuarios(Usuarios usuarios)
         {
             context.usuarios.Update(usuarios);
@@ -98,9 +90,7 @@ namespace ElQuateDePatty.Repositories
             });
         }
 
-        // Cada operación auditada usa un único SaveChanges: EF Core lo ejecuta en una transacción,
-        // así el cambio y su auditoría quedan los dos o ninguno, y es compatible con los reintentos
-        // automáticos de la conexión (EnableRetryOnFailure).
+        // Cada cambio y su auditoría se guardan en un único SaveChanges (misma transacción).
 
         public async Task<bool> CrearConAuditoria(Usuarios usuario, Auditorias auditoria)
         {

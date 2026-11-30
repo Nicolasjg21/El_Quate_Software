@@ -5,10 +5,7 @@ using Xunit;
 
 namespace Backend.Tests.DTOs;
 
-/// <summary>
-/// Reglas de validación de CategoriaActualizarDTO: cada regla se prueba en su borde (valor límite)
-/// y justo por fuera. Una prueba inválida verifica además que el error sea en ESE campo.
-/// </summary>
+/// <summary>Reglas de validación de CategoriaActualizarDTO: cada regla se prueba en su borde y justo por fuera.</summary>
 public class CategoriaActualizarDTOValidacionTests
 {
     private static CategoriaActualizarDTO Valido() => new() { idCategoria = 1, nombreCategoria = "Cervezas" };

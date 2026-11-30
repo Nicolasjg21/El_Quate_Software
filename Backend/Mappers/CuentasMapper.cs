@@ -36,7 +36,7 @@ namespace ElQuateDePatty.Mappers
             return entidades.Select(entidad => entidad.ToRespuestaDTO()).ToList();
         }
 
-        /// <summary>Respuesta de un cobro (emitido o ya existente). Requiere cuenta y comprobante.</summary>
+        /// <summary>Respuesta de un cobro (emitido o ya existente).</summary>
         public static CobroRespuestaDTO ToCobroRespuestaDTO(this ResultadoCobro resultado)
         {
             var comprobante = resultado.comprobante

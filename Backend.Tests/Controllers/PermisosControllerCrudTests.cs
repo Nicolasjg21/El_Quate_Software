@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de PermisosController: cada acción y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// El repositorio es un doble de Moq: no se toca la base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias de PermisosController: cada acción y cada camino.</summary>
 public class PermisosControllerCrudTests
 {
     private readonly Mock<IPermisosRepository> repoMock = new();
@@ -30,7 +26,7 @@ public class PermisosControllerCrudTests
         };
     }
 
-    // ---------- GetPermisos ----------
+    // GetPermisos
 
     [Fact]
     public async Task GetPermisos_ConDatos_Retorna200()
@@ -62,7 +58,7 @@ public class PermisosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetPermisosById ----------
+    // GetPermisosById
 
     [Theory]
     [InlineData(0)]
@@ -105,7 +101,7 @@ public class PermisosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostPermisos ----------
+    // PostPermisos
 
     [Fact]
     public async Task PostPermisos_DatosValidos_GuardaYRetorna201()
@@ -159,7 +155,7 @@ public class PermisosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutPermisos ----------
+    // PutPermisos
 
     [Fact]
     public async Task PutPermisos_DatosValidos_ActualizaYRetorna200()
@@ -239,7 +235,7 @@ public class PermisosControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeletePermisos ----------
+    // DeletePermisos
 
     [Fact]
     public async Task DeletePermisos_Existe_EliminaYRetorna200()

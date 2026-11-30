@@ -77,10 +77,7 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// -------------------------------------------------------------
-// CORS: orígenes permitidos desde configuración (Cors:AllowedOrigins)
-// -------------------------------------------------------------
-// En Development sin configuración usa los orígenes locales; en otros entornos exige configurarlos.
+// Orígenes CORS permitidos, leídos de configuración.
 var origenesPermitidos = OrigenesCors.Resolver(
     builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>(),
     builder.Environment.IsDevelopment());
@@ -96,9 +93,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// -------------------------------------------------------------
 // JWT
-// -------------------------------------------------------------
 var jwtSettings = new JwtSettings
 {
     key = builder.Configuration["Jwt:Key"] ?? string.Empty,
@@ -112,9 +107,7 @@ jwtSettings.Validar();
 
 builder.Services.AddSingleton(jwtSettings);
 
-// -------------------------------------------------------------
 // Usuarios protegidos (Soporte técnico y administradora principal)
-// -------------------------------------------------------------
 var usuariosProtegidos = new UsuariosProtegidosSettings
 {
     idSoporte = builder.Configuration.GetValue("UsuariosProtegidos:IdSoporte", 0),
@@ -155,8 +148,7 @@ builder.Services.AddAuthentication(x =>
         RoleClaimType = ClaimTypes.Role
     };
 
-    // Revocación inmediata: si el usuario fue desactivado, eliminado o cambió de rol,
-    // el token emitido deja de ser válido sin esperar a su expiración.
+    // Invalida el token si el usuario fue desactivado, eliminado o cambió de rol.
     x.Events = new JwtBearerEvents
     {
         OnTokenValidated = async contexto =>
@@ -218,9 +210,7 @@ builder.Services.AddAuthentication(x =>
     };
 });
 
-// -------------------------------------------------------------
 // Autorización
-// -------------------------------------------------------------
 var rolesAdministrador = builder.Configuration
     .GetSection("Authorization:AdminRoleIds")
     .Get<string[]>()?
@@ -238,9 +228,7 @@ builder.Services.AddAuthorizationBuilder()
         .RequireAuthenticatedUser()
         .Build());
 
-// -------------------------------------------------------------
 // Proxy inverso (opcional): solo se confía en X-Forwarded-* si se habilita por configuración
-// -------------------------------------------------------------
 var confiarEnProxy = builder.Configuration.GetValue("ForwardedHeaders:Habilitado", false);
 
 if (confiarEnProxy)
@@ -253,9 +241,7 @@ if (confiarEnProxy)
     });
 }
 
-// -------------------------------------------------------------
 // Límite de intentos en el login (por IP)
-// -------------------------------------------------------------
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -313,8 +299,7 @@ app.UseRateLimiter();
 
 app.UseAuthentication();
 
-// Con una contraseña temporal sin cambiar solo se permiten las acciones marcadas con
-// [PermitidoConCambioPendiente]; el resto responde 403 aunque el usuario tenga el permiso.
+// Con contraseña temporal pendiente solo se permiten las acciones marcadas con [PermitidoConCambioPendiente].
 app.Use(async (contexto, siguiente) =>
 {
     if (contexto.User.HasClaim(SelloSeguridad.claimCambioPendiente, "true") &&
@@ -339,12 +324,7 @@ app.MapControllers();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
-
-// -------------------------------------------------------------
-// Reanudación de la base de datos en segundo plano: Azure SQL sin servidor se pausa por
-// inactividad. El servidor abre de inmediato (Swagger disponible) y, en paralelo, despierta
-// la base para que esté lista antes del primer inicio de sesión. Nunca detiene la aplicación.
-// -------------------------------------------------------------
+// Reanudación de la base de datos en segundo plano: Azure SQL sin servidor se pausa por inactividad.
 app.Lifetime.ApplicationStarted.Register(() =>
 {
     _ = Task.Run(async () =>

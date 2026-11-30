@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de KardexController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de KardexController: cada acción CRUD y cada camino.</summary>
 public class KardexControllerCrudTests
 {
     private readonly Mock<IKardexRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class KardexControllerCrudTests
         };
     }
 
-    // ---------- GetKardex ----------
+    // GetKardex
 
     [Fact]
     public async Task GetKardex_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class KardexControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetKardexById ----------
+    // GetKardexById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class KardexControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutKardex ----------
+    // PutKardex
 
     [Fact]
     public async Task PutKardex_DatosValidos_ActualizaYRetorna200()
@@ -183,7 +180,7 @@ public class KardexControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteKardex ----------
+    // DeleteKardex
 
     [Fact]
     public async Task DeleteKardex_Existe_EliminaYRetorna200()

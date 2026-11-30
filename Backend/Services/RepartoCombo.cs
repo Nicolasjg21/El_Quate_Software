@@ -3,21 +3,9 @@ namespace ElQuateDePatty.Services
     /// <summary>Unidad o línea de un combo: producto, cantidad y precio unitario.</summary>
     public sealed record ComponenteCombo(int idProducto, int cantidad, decimal precioUnitario);
 
-    /// <summary>
-    /// Reparte el precio de un combo entre sus unidades, para que las líneas del pedido sumen
-    /// exactamente el precio del combo (y el cobro y el INC funcionen igual que con productos sueltos).
-    /// <list type="number">
-    /// <item>Cada unidad recibe una parte proporcional a su precio de carta, en pesos enteros (hacia abajo).</item>
-    /// <item>Los pesos que faltan por el redondeo se asignan, de a uno, a las unidades con mayor fracción
-    /// descartada (método del mayor resto); en empate, a la que aparece primero.</item>
-    /// <item>Las unidades del mismo producto con el mismo precio se agrupan en una línea; si dos unidades
-    /// del mismo producto quedan con precios distintos por un peso, van en líneas separadas.</item>
-    /// </list>
-    /// </summary>
+    /// <summary>Reparte el precio de un combo entre sus unidades, para que las líneas del pedido sumen exactamente el precio del combo.</summary>
     public static class RepartoCombo
     {
-        /// <param name="precioCombo">Precio del combo en pesos enteros.</param>
-        /// <param name="componentes">Productos elegidos con su cantidad y su precio de carta.</param>
         public static List<ComponenteCombo> Repartir(decimal precioCombo, IReadOnlyList<ComponenteCombo> componentes)
         {
             if (precioCombo < 0 || precioCombo != Math.Truncate(precioCombo))

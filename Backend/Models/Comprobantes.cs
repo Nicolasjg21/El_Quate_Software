@@ -23,7 +23,7 @@ namespace ElQuateDePatty.Models
         [Required]
         public int idMetodo { get; set; }
 
-        /// <summary>Total sin el INC (total / 1,08, en pesos enteros). Ver ImpuestoConsumo.</summary>
+        /// <summary>Total sin el INC (total / 1,08, en pesos enteros).</summary>
         [Precision(10, 2)]
         public decimal baseGravable { get; set; }
 

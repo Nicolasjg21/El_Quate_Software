@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Backend.Tests.DTOs;
 
-/// <summary>CB-10 a CB-12 · Regla RN-04: importes en pesos sin centavos. Un caso por rama del switch.</summary>
+/// <summary>CB-10 a CB-12 · Regla RN-04: importes en pesos sin centavos.</summary>
 public class PesosEnterosAttributeTests
 {
     private readonly PesosEnterosAttribute sut = new();
@@ -32,7 +32,7 @@ public class PesosEnterosAttributeTests
         sut.IsValid(importe).Should().Be(esperado);
     }
 
-    // CB-12 · Rama "_": cualquier tipo que no sea decimal. Hallazgo documentado en el informe.
+    // CB-12 · Rama "_": cualquier tipo que no sea decimal.
     [Fact]
     public void IsValid_EnteroQueNoEsDecimal_EsInvalido()
     {

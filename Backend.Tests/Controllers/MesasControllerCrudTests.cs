@@ -14,10 +14,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de MesasController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de MesasController: cada acción CRUD y cada camino.</summary>
 public class MesasControllerCrudTests
 {
     private readonly Mock<IMesasRepository> repoMock = new();
@@ -37,7 +34,7 @@ public class MesasControllerCrudTests
         authMock.Setup(a => a.AuthorizeAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<object?>(), It.IsAny<string>()))
                 .ReturnsAsync(valor ? AuthorizationResult.Success() : AuthorizationResult.Failed());
 
-    // ---------- GetMesas ----------
+    // GetMesas
 
     [Fact]
     public async Task GetMesas_ConDatos_Retorna200()
@@ -69,7 +66,7 @@ public class MesasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetMesaById ----------
+    // GetMesaById
 
     [Theory]
     [InlineData(0)]
@@ -112,7 +109,7 @@ public class MesasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostMesa ----------
+    // PostMesa
 
     [Fact]
     public async Task PostMesa_DatosValidos_GuardaYRetorna200()
@@ -166,7 +163,7 @@ public class MesasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutMesa: qué puede hacer cada rol ----------
+    // PutMesa: qué puede hacer cada rol
 
     [Fact]
     public async Task PutMesa_SinPermiso_OcuparMesaLibre_Retorna200()
@@ -207,7 +204,7 @@ public class MesasControllerCrudTests
         repoMock.Verify(r => r.PutMesas(It.Is<Mesas>(x => x.estado == "Inactiva")), Times.Once);
     }
 
-    // ---------- PutMesa ----------
+    // PutMesa
 
     [Fact]
     public async Task PutMesa_DatosValidos_ActualizaYRetorna200()
@@ -286,7 +283,7 @@ public class MesasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteMesa ----------
+    // DeleteMesa
 
     [Fact]
     public async Task DeleteMesa_Existe_EliminaYRetorna200()

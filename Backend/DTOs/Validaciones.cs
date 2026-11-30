@@ -2,10 +2,7 @@
 
 namespace ElQuateDePatty.DTOs.Validaciones
 {
-    /// <summary>
-    /// Valida que un importe en pesos colombianos (COP) no tenga centavos (RN-04).
-    /// Los valores nulos se consideran válidos; la obligatoriedad se valida con <see cref="RequiredAttribute"/>.
-    /// </summary>
+    /// <summary>Valida que un importe en pesos colombianos (COP) no tenga centavos (RN-04).</summary>
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter)]
     public sealed class PesosEnterosAttribute : ValidationAttribute
     {
@@ -15,7 +12,6 @@ namespace ElQuateDePatty.DTOs.Validaciones
         {
         }
 
-        /// <inheritdoc />
         public override bool IsValid(object? value) => value switch
         {
             null => true,

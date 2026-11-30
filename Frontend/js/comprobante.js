@@ -1,22 +1,4 @@
-/**
- * @file comprobante.js
- * @description Comprobante de pago: documento interno de control, no es factura electrónica.
- *   Se usa en Mesas, al registrar un cobro, y en Historiales, para consultar o reimprimir una orden.
- *   Los valores se expresan en pesos colombianos (COP).
- * @requires data.js
- * @exports window.Comprobante
- *
- * Estructura de datos esperada por html() e imprimir():
- *   {
- *     numero,                 idComprobante; null mientras es vista previa
- *     borrador,               true en la vista previa, antes de registrar el pago
- *     mesa, atendio, cobro,   textos
- *     apertura, cierre,       fechas (ISO o Date); cierre es null en la vista previa
- *     metodo,                 método con el que pagó el cliente
- *     items,                  [{ nombre, cantidad, precioUnitario, detalle? }] (detalle: composición de un combo)
- *     total, base, inc, tasaInc   total = suma de precios de carta (INC incluido); base + inc = total
- *   }
- */
+/** comprobante.js: Comprobante de pago: documento interno de control, no es factura electrónica. */
 
 (function () {
   "use strict";
@@ -34,10 +16,6 @@
   /** Número visible del comprobante: N.º 000123. */
   const numero = (n) => (n ? "N.º " + String(n).padStart(6, "0") : "Sin registrar");
 
-  /**
-   * @param {object} d Datos del comprobante.
-   * @returns {string} HTML del comprobante.
-   */
   function html(d) {
     const filas = (d.items || []).map((i) => `
       <tr>
@@ -108,10 +86,7 @@
     .cpb-nota{margin-top:12px;font-size:10px;color:#555;text-align:center}
     @page{margin:10mm}`;
 
-  /**
-   * Imprime únicamente el comprobante a través de un iframe oculto, sin abrir ventanas emergentes.
-   * @param {object} d Datos del comprobante.
-   */
+  /** Imprime únicamente el comprobante a través de un iframe oculto, sin abrir ventanas emergentes. */
   function imprimir(d) {
     const marco = document.createElement("iframe");
     marco.setAttribute("aria-hidden", "true");

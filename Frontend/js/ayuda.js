@@ -1,30 +1,9 @@
-/**
- * @file ayuda.js
- * @description Página de ayuda y soporte (RF15).
- *   - Muestra las preguntas frecuentes agrupadas por módulo; cada respuesta se abre y se cierra al pulsar la pregunta.
- *   - Filtra las preguntas por palabra clave, sin distinguir tildes ni mayúsculas.
- *   - Muestra solo las secciones de los módulos a los que el rol tiene permiso. Sin sesión (abierta desde el
- *     inicio de sesión) muestra únicamente las preguntas de ingreso.
- *   - Toma los datos de contacto de ELCUATE_CONFIG.SOPORTE y la versión de ELCUATE_CONFIG.VERSION.
- *   - Abre directamente la sección indicada en la URL (#mesas, #inventario…) cuando se llega desde el botón "?".
- *   - "Reportar problema" abre el correo con la pantalla de origen, el usuario, la versión y la hora.
- *   - Muestra el enlace al manual de usuario solo si el archivo existe.
- *   El contenido es estático: no consulta la API. Filtrar por permiso aquí es una ayuda de navegación,
- *   no un control de seguridad; cada acción la sigue validando el Backend.
- * @requires config.js, auth.js
- */
+/** ayuda.js: Página de ayuda y soporte (RF15). */
 
 (function () {
   "use strict";
 
-  /**
-   * Secciones de preguntas frecuentes.
-   * @typedef {{p: string, r: string}} Pregunta
-   * @typedef {{id: string, titulo: string, publica?: boolean, permiso?: string, preguntas: Pregunta[]}} Seccion
-   *   publica:  se muestra también sin sesión.
-   *   permiso:  nombre del permiso requerido (PermisosSistema del Backend). Sin permiso: cualquier usuario con sesión.
-   * @type {Seccion[]}
-   */
+  /** Secciones de preguntas frecuentes. */
   const SECCIONES = [
     {
       id: "ingreso", titulo: "Ingreso y sesión", publica: true,
@@ -137,30 +116,18 @@
 
   const $ = (id) => document.getElementById(id);
 
-  /**
-   * Quita tildes y pasa a minúsculas para comparar sin distinguirlas.
-   * @param {string} texto
-   * @returns {string}
-   */
+  /** Quita tildes y pasa a minúsculas para comparar sin distinguirlas. */
   function normalizar(texto) {
     return String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   }
 
-  /**
-   * Secciones visibles para el usuario actual.
-   * @param {boolean} conSesion
-   * @returns {Seccion[]}
-   */
+  /** Secciones visibles para el usuario actual. */
   function seccionesVisibles(conSesion) {
     if (!conSesion) return SECCIONES.filter((s) => s.publica);
     return SECCIONES.filter((s) => !s.permiso || window.Auth.tiene(s.permiso));
   }
 
-  /**
-   * Crea el bloque de una pregunta con su respuesta oculta (details/summary nativo: accesible con teclado).
-   * @param {Pregunta} pregunta
-   * @returns {HTMLDetailsElement}
-   */
+  /** Crea el bloque de una pregunta con su respuesta oculta. */
   function crearPregunta(pregunta) {
     const det = document.createElement("details");
     det.className = "ayuda-pregunta";
@@ -174,10 +141,7 @@
     return det;
   }
 
-  /**
-   * Pinta las secciones y el mensaje para cuando la búsqueda no tiene resultados.
-   * @param {Seccion[]} secciones
-   */
+  /** Pinta las secciones y el mensaje para cuando la búsqueda no tiene resultados. */
   function pintar(secciones) {
     const cont = $("ayuda-secciones");
     cont.textContent = "";
@@ -200,11 +164,7 @@
     cont.appendChild(vacio);
   }
 
-  /**
-   * Muestra solo las preguntas que contienen el texto buscado y actualiza el conteo.
-   * Con la búsqueda vacía se ven todas las preguntas, cerradas.
-   * @param {string} texto
-   */
+  /** Muestra solo las preguntas que contienen el texto buscado y actualiza el conteo. */
   function filtrar(texto) {
     const q = normalizar(texto);
     let total = 0;
@@ -239,11 +199,7 @@
     return NOMBRE_PANTALLA[desde.toLowerCase()] || "Ayuda";
   }
 
-  /**
-   * Arma el enlace mailto del reporte de problema.
-   * @param {string} correo Correo de soporte.
-   * @returns {string}
-   */
+  /** Arma el enlace mailto del reporte de problema. */
   function enlaceReporte(correo) {
     const cfg = window.ELCUATE_CONFIG || {};
     const u = window.Auth.sesionValida() ? window.Auth.usuario() : null;

@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Acciones de filtro de Proveedores y Productos.
-/// Hallazgo de caja blanca: estas dos acciones NO tienen try/catch; si el repositorio falla,
-/// la excepción sube hasta el ManejadorExcepcionesGlobal (que responde 500).
-/// </summary>
+/// <summary>Acciones de filtro de Proveedores y Productos.</summary>
 public class FiltrosControllerTests
 {
     private static ControllerContext Contexto() => new() { HttpContext = new DefaultHttpContext() };

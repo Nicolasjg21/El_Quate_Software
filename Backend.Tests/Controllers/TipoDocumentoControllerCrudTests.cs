@@ -12,11 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de TipoDocumentoController: cada acción y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// El repositorio es un doble de Moq: no se toca la base de datos.
-/// </summary>
+/// <summary>Pruebas unitarias de TipoDocumentoController: cada acción y cada camino.</summary>
 public class TipoDocumentoControllerCrudTests
 {
     private readonly Mock<ITipoDocumentoRepository> repoMock = new();
@@ -30,7 +26,7 @@ public class TipoDocumentoControllerCrudTests
         };
     }
 
-    // ---------- GetTipoDocumento ----------
+    // GetTipoDocumento
 
     [Fact]
     public async Task GetTipoDocumento_ConDatos_Retorna200()
@@ -62,7 +58,7 @@ public class TipoDocumentoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetTipoDocumentoById ----------
+    // GetTipoDocumentoById
 
     [Theory]
     [InlineData(0)]
@@ -105,7 +101,7 @@ public class TipoDocumentoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostTipoDocumento ----------
+    // PostTipoDocumento
 
     [Fact]
     public async Task PostTipoDocumento_DatosValidos_GuardaYRetorna201()
@@ -159,7 +155,7 @@ public class TipoDocumentoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutTipoDocumento ----------
+    // PutTipoDocumento
 
     [Fact]
     public async Task PutTipoDocumento_DatosValidos_ActualizaYRetorna200()
@@ -239,7 +235,7 @@ public class TipoDocumentoControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteTipoDocumento ----------
+    // DeleteTipoDocumento
 
     [Fact]
     public async Task DeleteTipoDocumento_Existe_EliminaYRetorna200()

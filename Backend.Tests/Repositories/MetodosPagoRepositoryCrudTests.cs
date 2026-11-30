@@ -7,10 +7,7 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>
-/// MetodosPagoRepository contra una base EF Core en memoria (fake), una base nueva por prueba.
-/// Verifica que cada operación realmente lee, guarda, actualiza y borra en la base.
-/// </summary>
+/// <summary>MetodosPagoRepository contra una base EF Core en memoria (fake), una base nueva por prueba.</summary>
 public class MetodosPagoRepositoryCrudTests
 {
     [Fact]
@@ -86,8 +83,7 @@ public class MetodosPagoRepositoryCrudTests
     [Fact]
     public async Task PutMetodosPago_SinCambios_IgualDevuelveTrue()
     {
-        // Hallazgo de caja blanca: el método ignora el resultado de SaveChanges y siempre devuelve true,
-        // por eso la rama "No fue posible actualizar" del controlador nunca se ejecuta en la práctica.
+        // El método ignora el resultado de SaveChanges y siempre devuelve true.
         using var ctx = BaseDatosPrueba.Crear();
         ctx.metodosPago.Add(new MetodosPago { idMetodo = 1, nombreMetodo = "Efectivo" });
         await ctx.SaveChangesAsync();

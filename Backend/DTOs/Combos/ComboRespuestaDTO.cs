@@ -64,7 +64,7 @@ namespace ElQuateDePatty.DTOs.Combos
     {
         public PedidoComboRespuestaDTO? combo { get; set; }
 
-        /// <summary>Líneas creadas (al agregar). Suman exactamente el precio del combo.</summary>
+        /// <summary>Líneas creadas (al agregar).</summary>
         public List<DetallePedidos.DetallePedidoRespuestaDTO> lineas { get; set; } = new();
 
         /// <summary>Stock resultante de cada producto movido.</summary>

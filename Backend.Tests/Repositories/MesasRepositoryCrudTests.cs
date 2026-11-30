@@ -7,10 +7,7 @@ using Xunit;
 
 namespace Backend.Tests.Repositories;
 
-/// <summary>
-/// MesasRepository contra una base EF Core en memoria (fake), una base nueva por prueba.
-/// Verifica que cada operación realmente lee, guarda, actualiza y borra en la base.
-/// </summary>
+/// <summary>MesasRepository contra una base EF Core en memoria (fake), una base nueva por prueba.</summary>
 public class MesasRepositoryCrudTests
 {
     [Fact]
@@ -86,8 +83,7 @@ public class MesasRepositoryCrudTests
     [Fact]
     public async Task PutMesas_SinCambios_IgualDevuelveTrue()
     {
-        // Hallazgo de caja blanca: el método ignora el resultado de SaveChanges y siempre devuelve true,
-        // por eso la rama "No fue posible actualizar" del controlador nunca se ejecuta en la práctica.
+        // El método ignora el resultado de SaveChanges y siempre devuelve true.
         using var ctx = BaseDatosPrueba.Crear();
         ctx.mesas.Add(new Mesas { idMesa = 1, numeroMesa = 3, estado = "Libre" });
         await ctx.SaveChangesAsync();

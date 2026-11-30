@@ -3,10 +3,7 @@ using System.Text;
 
 namespace ElQuateDePatty.Services
 {
-    /// <summary>
-    /// Claims propios del token y sello derivado del hash de la contraseña:
-    /// al cambiar la contraseña el sello cambia y los tokens anteriores dejan de ser válidos.
-    /// </summary>
+    /// <summary>Claims propios del token y sello de seguridad derivado del hash de la contraseña.</summary>
     public static class SelloSeguridad
     {
         public const string claimSello = "sec";

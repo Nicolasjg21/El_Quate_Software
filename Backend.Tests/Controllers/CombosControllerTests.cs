@@ -58,7 +58,7 @@ public class CombosControllerTests
         repoMock.Setup(r => r.PreciosProductosActivos(It.IsAny<IEnumerable<int>>()))
             .ReturnsAsync(new Dictionary<int, decimal> { [1] = 5000m, [2] = 4000m });
 
-    // ---------- Consulta ----------
+    // Consulta
 
     [Fact]
     public async Task GetCombos_Retorna200ConElPrecioPorSeparado()
@@ -87,7 +87,7 @@ public class CombosControllerTests
         (await Sut().GetVendidos(0)).Should().BeOfType<BadRequestObjectResult>();
     }
 
-    // ---------- Administración ----------
+    // Administración
 
     [Fact]
     public async Task PostCombo_Valido_LoCreaConAuditoria()
@@ -192,7 +192,7 @@ public class CombosControllerTests
         repoMock.Verify(x => x.ActualizarConAuditoria(It.IsAny<Combos>(), It.IsAny<Auditorias>()), Times.Never);
     }
 
-    // ---------- Venta ----------
+    // Venta
 
     [Fact]
     public async Task AgregarCombo_Hecho_Retorna200YUsaElUsuarioDelToken()
@@ -289,7 +289,7 @@ public class CombosControllerTests
         (await Sut().QuitarCombo(new QuitarComboDTO { idPedidoCombo = 3 })).Should().BeOfType<NotFoundObjectResult>();
     }
 
-    // ---------- Editar la composición ----------
+    // Editar la composición
 
     private static ComboActualizarDTO ConGrupos(decimal precio, bool mezcla = true) => new()
     {

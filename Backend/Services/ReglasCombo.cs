@@ -11,11 +11,7 @@ namespace ElQuateDePatty.Services
     /// <summary>Reglas de los combos, sin acceso a la base (se prueban por separado).</summary>
     public static class ReglasCombo
     {
-        /// <summary>
-        /// Precio de referencia: lo que costaría el combo comprando por separado la opción más barata
-        /// de cada grupo. Un combo nunca puede valer más que esto.
-        /// </summary>
-        /// <param name="preciosCarta">Precio de venta de cada producto de las opciones.</param>
+        /// <summary>Precio de referencia: lo que costaría el combo comprando por separado la opción más barata de cada grupo.</summary>
         public static decimal PrecioSuelto(Combos combo, IReadOnlyDictionary<int, decimal> preciosCarta)
         {
             decimal total = 0;
@@ -27,7 +23,7 @@ namespace ElQuateDePatty.Services
             return total;
         }
 
-        /// <summary>Valida la estructura de un combo (al crearlo). Devuelve null si es válida o el motivo.</summary>
+        /// <summary>Valida la estructura de un combo (al crearlo).</summary>
         public static string? ValidarEstructura(Combos combo, IReadOnlyDictionary<int, decimal> preciosCarta)
         {
             if (string.IsNullOrWhiteSpace(combo.nombreCombo))
@@ -66,15 +62,7 @@ namespace ElQuateDePatty.Services
                 : null;
         }
 
-        /// <summary>
-        /// Valida lo que eligió el cliente y devuelve los productos a descontar (uno por producto,
-        /// con su cantidad total). Reglas:
-        /// <list type="bullet">
-        /// <item>Cada grupo del combo aparece exactamente una vez; no hay grupos ajenos.</item>
-        /// <item>Solo productos de las opciones del grupo, con cantidades positivas que suman la cantidad del grupo.</item>
-        /// <item>Sin mezcla, todas las unidades del grupo son del mismo producto.</item>
-        /// </list>
-        /// </summary>
+        /// <summary>Valida lo que eligió el cliente y devuelve los productos a descontar.</summary>
         public static (string? error, List<EleccionItem> productos) ValidarEleccion(Combos combo, IReadOnlyList<EleccionGrupo>? elecciones)
         {
             var vacio = new List<EleccionItem>();

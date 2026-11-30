@@ -4,10 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ElQuateDePatty.Models
 {
-    /// <summary>
-    /// Un combo vendido en un pedido. Nombre y precio se copian al vender, para que cambiar
-    /// el combo después no altere el historial. Sus líneas en DetallePedidos llevan idPedidoCombo.
-    /// </summary>
+    /// <summary>Un combo vendido en un pedido.</summary>
     public class PedidoCombos
     {
         [Key]

@@ -1,11 +1,6 @@
 namespace ElQuateDePatty.Services
 {
-    /// <summary>
-    /// Quién puede administrar a quién. Reglas puras (sin base de datos) que el servidor aplica
-    /// antes de tocar un usuario; la pantalla solo las refleja ocultando botones.
-    /// Cada método devuelve null si la acción está permitida o el motivo del rechazo (403).
-    /// "Administrador" es cualquier usuario cuyo rol tiene usuarios.gestionar.
-    /// </summary>
+    /// <summary>Quién puede administrar a quién.</summary>
     public sealed class ReglasUsuarios
     {
         private const string soporteIntocable = "La cuenta de Soporte técnico no se puede modificar.";
@@ -115,7 +110,7 @@ namespace ElQuateDePatty.Services
             return null;
         }
 
-        /// <summary>Teléfono propio (Mi perfil). Los demás datos de identidad solo los cambia la administración.</summary>
+        /// <summary>Teléfono propio (Mi perfil).</summary>
         public string? EditarPerfilPropio(int idActor)
         {
             return EsSoporte(idActor) ? soporteIntocable : null;

@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// RolesPermisosController: la llave es compuesta (idRol + idPermiso), así que cada camino
-/// se prueba con las dos partes. Asignar un permiso que el rol ya tiene se rechaza con 400.
-/// </summary>
+/// <summary>RolesPermisosController: la llave es compuesta, así que cada camino se prueba con las dos partes.</summary>
 public class RolesPermisosControllerTests
 {
     private readonly Mock<IRolesPermisosRepository> repoMock = new();
@@ -32,7 +29,7 @@ public class RolesPermisosControllerTests
     private static RolesPermisos Asignacion() => new() { idRol = 2, idPermiso = 5 };
     private static RolPermisoCrearDTO Dto(int idRol = 2, int idPermiso = 5) => new() { idRol = idRol, idPermiso = idPermiso };
 
-    // ---------- GetRolesPermisos ----------
+    // GetRolesPermisos
 
     [Fact]
     public async Task GetRolesPermisos_ConDatos_Retorna200()
@@ -58,7 +55,7 @@ public class RolesPermisosControllerTests
         (await sut.GetRolesPermisos()).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetRolesPermisosById ----------
+    // GetRolesPermisosById
 
     [Theory]
     [InlineData(0, 5)]
@@ -94,7 +91,7 @@ public class RolesPermisosControllerTests
         (await sut.GetRolesPermisosById(2, 5)).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostRolesPermisos ----------
+    // PostRolesPermisos
 
     [Fact]
     public async Task PostRolesPermisos_AsignacionNueva_GuardaYRetorna201()
@@ -161,7 +158,7 @@ public class RolesPermisosControllerTests
         (await sut.PostRolesPermisos(Dto())).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutRolesPermisos ----------
+    // PutRolesPermisos
 
     [Fact]
     public async Task PutRolesPermisos_Existe_Retorna200()
@@ -223,7 +220,7 @@ public class RolesPermisosControllerTests
         (await sut.PutRolesPermisos(Dto())).Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteRolesPermisos ----------
+    // DeleteRolesPermisos
 
     [Fact]
     public async Task DeleteRolesPermisos_Existe_EliminaYRetorna200()

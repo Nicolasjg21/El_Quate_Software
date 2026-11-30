@@ -11,16 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ElQuateDePatty.Controllers
 {
-    /// <summary>
-    /// Gestión de usuarios (bloque 2.12).
-    /// - Quién puede hacer qué lo decide ReglasUsuarios, en el servidor y antes de tocar la base.
-    /// - Cada cambio se guarda junto con su auditoría en una sola transacción; el usuario que
-    ///   aparece en la auditoría sale del token, nunca del cuerpo de la petición.
-    /// - Nadie cambia sus propios datos de identidad, rol ni estado: cada usuario cambia solo
-    ///   su teléfono (MiPerfil) y su contraseña (CambiarPassword).
-    /// - Restablecer contraseña genera una clave temporal de un solo uso que vence en 24 horas
-    ///   y obliga a cambiarla al entrar.
-    /// </summary>
+    /// <summary>Gestión de usuarios con reglas de autorización y auditoría en la misma transacción.</summary>
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
@@ -207,7 +198,7 @@ namespace ElQuateDePatty.Controllers
         }
 
         // PUT: api/Usuarios/MiPerfil
-        /// <summary>El usuario de la sesión cambia su teléfono. Nombres, documento, correo, rol y estado no.</summary>
+        /// <summary>El usuario de la sesión cambia su teléfono.</summary>
         [HttpPut("MiPerfil")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -443,10 +434,7 @@ namespace ElQuateDePatty.Controllers
         }
 
         // PUT: api/Usuarios/CambiarPassword/1
-        /// <summary>
-        /// El usuario de la sesión cambia su propia contraseña (también la temporal). Para la de otro
-        /// usuario se usa RestablecerPassword. Devuelve un token nuevo porque el anterior deja de servir.
-        /// </summary>
+        /// <summary>El usuario de la sesión cambia su propia contraseña (también la temporal).</summary>
         [HttpPut("CambiarPassword/{id}")]
         [PermitidoConCambioPendiente]
         [EnableRateLimiting("login")]
@@ -566,11 +554,7 @@ namespace ElQuateDePatty.Controllers
         }
 
         // POST: api/Usuarios/RestablecerPassword/1
-        /// <summary>
-        /// Soporte técnico o la administradora principal asignan una contraseña temporal aleatoria,
-        /// de un solo uso, que vence en 24 horas. Se muestra una sola vez y cierra todas las sesiones
-        /// del usuario. Al entrar, el usuario queda bloqueado hasta cambiarla.
-        /// </summary>
+        /// <summary>Asigna una contraseña temporal de un solo uso que vence en 24 horas.</summary>
         [HttpPost("RestablecerPassword/{id}")]
         [RequierePermiso(PermisosSistema.usuariosGestionar)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -647,10 +631,7 @@ namespace ElQuateDePatty.Controllers
         }
 
         // DELETE: api/Usuarios/DeleteUsuarios/1
-        /// <summary>
-        /// Solo Soporte técnico o la administradora principal. Un usuario con movimientos no se
-        /// elimina (409): se desactiva, para conservar la auditoría.
-        /// </summary>
+        /// <summary>Solo Soporte técnico o la administradora principal.</summary>
         [HttpDelete("DeleteUsuarios/{id}")]
         [RequierePermiso(PermisosSistema.usuariosGestionar)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -724,7 +705,7 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-        // ---------- Auxiliares ----------
+        // Auxiliares
 
         private async Task<bool> TienePermiso(string permiso)
         {

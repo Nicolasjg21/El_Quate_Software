@@ -14,11 +14,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// KardexController.PostKardex: reglas del inventario.
-/// ENTRADA y SALIDA exigen cantidad &gt; 0; AJUSTE exige permiso de inventario y stock nuevo &gt;= 0;
-/// el usuario sale del token (no del cuerpo) y una salida sin stock responde 409.
-/// </summary>
+/// <summary>KardexController.PostKardex: reglas del inventario.</summary>
 public class KardexMovimientosTests
 {
     private readonly Mock<IKardexRepository> repoMock = new();
@@ -140,7 +136,7 @@ public class KardexMovimientosTests
         (await sut.PostKardex(Mov("ENTRADA"))).Should().BeOfType<ConflictObjectResult>();
     }
 
-    // ---------- Costo de compra (costo promedio ponderado) ----------
+    // Costo de compra (costo promedio ponderado)
 
     [Fact]
     public async Task PostKardex_EntradaConCostoSinPermiso_Retorna403SinRegistrar()

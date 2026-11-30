@@ -1,17 +1,4 @@
-/**
- * @file usuarios.js
- * @description Módulo Usuarios (requiere "usuarios.gestionar").
- *   - Alta, edición y eliminación de usuarios según UsuarioCrearDTO y UsuarioActualizarDTO.
- *   - La contraseña solo se define al crear; después se cambia con CambiarPassword.
- *   - Las acciones de cada fila (editar, eliminar, restablecer contraseña) las decide el servidor
- *     (ReglasUsuarios) y llegan en "acciones": Soporte técnico no lo modifica nadie, la administradora
- *     principal solo Soporte, y solo ellos dos eliminan usuarios, restablecen contraseñas y asignan
- *     el rol de administrador. Nadie se edita a sí mismo desde aquí (su teléfono y su contraseña
- *     se cambian en Configuración).
- *   - Restablecer contraseña muestra una sola vez la clave temporal generada por el servidor.
- *   - Roles y permisos (requiere "seguridad.gestionar"): creación de roles y asignación de permisos por rol.
- * @requires admin-data.js, admin-ui.js, data.js, auth.js
- */
+/** usuarios.js: Módulo Usuarios (requiere "usuarios.gestionar"). */
 
 /** Estado de la pantalla. */
 let usuarios = [];
@@ -88,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .finally(() => { poblarSelects(); cargarUsuarios(); });
 });
 
-/* ---------- Catálogos ---------- */
+/* Catálogos */
 const nombreTipoDocumento = (id) => (TIPOS_DOCUMENTO.find(t => t.idTipoDocumento === id) || {}).nombre || "—";
 const nombreRol = (id) => (ROLES.find(r => r.idRol === id) || {}).nombre || "—";
 const textoEstado = (estado) => estado ? "Activo" : "Inactivo";
@@ -100,7 +87,7 @@ function poblarSelects() {
     ROLES.map(r => `<option value="${r.idRol}">${esc(r.nombre)}</option>`).join("");
 }
 
-/* ---------- Consulta ---------- */
+/* Consulta */
 function cargarUsuarios() {
   $("tabla-usuarios").innerHTML = filaMensaje("Cargando usuarios...");
   apiUsuarios.listar()
@@ -146,7 +133,7 @@ function renderTabla() {
   $("tabla-pie").textContent = `Mostrando ${visibles.length} de ${usuarios.length} usuarios`;
 }
 
-/** Color de la etiqueta del rol. Los roles sin color asignado usan el estilo neutro. */
+/** Color de la etiqueta del rol. */
 function claseRol(idRol) {
   return { 1: "pill--rol-admin", 2: "pill--rol-caja", 3: "pill--rol-mesero" }[idRol] || "pill--neutro";
 }
@@ -181,7 +168,7 @@ function filaUsuario(u) {
     </tr>`;
 }
 
-/* ---------- Formulario ---------- */
+/* Formulario */
 
 /** Borra la contraseña escrita para que no permanezca en el formulario oculto. */
 function vaciarPassword() { $("u-password").value = ""; }
@@ -204,7 +191,7 @@ function abrirNuevo() {
   abrirModal("overlay-usuario");
 }
 
-/** Abre la edición. En el propio usuario, el rol y el estado quedan bloqueados. */
+/** Abre la edición. */
 function abrirEdicion(id) {
   const u = usuarios.find(x => x.idUsuario === id);
   if (!u) return;
@@ -230,13 +217,9 @@ function abrirEdicion(id) {
   abrirModal("overlay-usuario");
 }
 
-/* ---------- Validación ---------- */
+/* Validación */
 
-/**
- * Valida el formulario con las reglas del DTO y detecta correos repetidos antes de enviar.
- * Una contraseña compuesta solo por espacios se considera vacía, igual que [Required].
- * @returns {boolean}
- */
+/** Valida el formulario con las reglas del DTO y detecta correos repetidos antes de enviar. */
 function validarFormulario() {
   limpiarErrores($("form-usuario"));
   let valido = true;
@@ -278,7 +261,7 @@ function validarFormulario() {
   return valido;
 }
 
-/** Datos del formulario con la forma del DTO. La contraseña solo se incluye al crear. */
+/** Datos del formulario con la forma del DTO. */
 function leerFormulario() {
   const datos = {
     nombres: $("u-nombres").value.trim(),
@@ -304,7 +287,7 @@ function mostrarErroresServidor(err) {
   return alguno;
 }
 
-/* ---------- Alta y edición ---------- */
+/* Alta y edición */
 
 /** Pide confirmación con el resumen de datos o de cambios y envía el POST o el PUT. */
 async function guardarUsuario() {
@@ -357,8 +340,7 @@ async function guardarUsuario() {
     .finally(() => liberarBoton(btn));
 }
 
-/* ---------- Eliminación ----------
-   Un usuario con registros asociados no puede eliminarse (409); se recomienda desactivarlo. */
+/* Eliminación Un usuario con registros asociados no puede eliminarse; se recomienda desactivarlo. */
 function abrirEliminar(id) {
   const u = usuarios.find(x => x.idUsuario === id);
   if (!u) return;
@@ -388,11 +370,7 @@ function confirmarEliminacion() {
     .finally(() => { liberarBoton(btn); usuarioAEliminar = null; });
 }
 
-/* ==================== Roles y permisos ====================
-   Los permisos se asignan por rol (tabla RolesPermisos). Para otorgar un permiso adicional a una
-   persona se crea un rol con los permisos necesarios y se le asigna en su usuario.
-   El Backend conserva en memoria los permisos de cada rol hasta 60 segundos y cada página
-   los consulta de nuevo al cargarse. */
+/* Roles y permisos Los permisos se asignan por rol (tabla RolesPermisos). */
 
 /** Permisos que utiliza el sistema, con su descripción para el administrador. */
 const PERMISOS_SISTEMA = {
@@ -447,7 +425,7 @@ function seleccionarRol(idRol) {
   renderPermisos();
 }
 
-/** Casilla de un permiso. Los permisos que el sistema no utiliza se identifican como tales. */
+/** Casilla de un permiso. */
 function itemPermiso(p, bloqueado) {
   const info = PERMISOS_SISTEMA[p.nombrePermiso];
   const marcado = seg.marcados.has(p.idPermiso);
@@ -562,9 +540,7 @@ async function crearRol() {
   }
 }
 
-/* ---------- Restablecer contraseña ----------
-   El servidor genera la clave temporal (aleatoria, de un solo uso, vence en 24 horas), cierra las
-   sesiones del usuario y lo obliga a cambiarla al entrar. Se muestra una sola vez. */
+/* Restablecer contraseña: el servidor genera una clave temporal y cierra las sesiones del usuario. */
 async function restablecerPassword(id) {
   const u = usuarios.find(x => x.idUsuario === id);
   if (!u) return;

@@ -15,10 +15,7 @@ using Xunit;
 
 namespace Backend.Tests.Integration;
 
-/// <summary>
-/// Pruebas de integración de la seguridad completa (JWT + OnTokenValidated + permisos), con la API en memoria.
-/// Cada prueba crea sus propios usuarios con ids únicos, porque la base en memoria se comparte entre clases.
-/// </summary>
+/// <summary>Pruebas de integración de la seguridad completa, con la API en memoria.</summary>
 public class PipelineSeguridadTests : IClassFixture<ApiFactory>
 {
     private const string claveDePruebas = "clave-solo-para-pruebas-con-mas-de-32-bytes";   // la misma de ApiFactory
@@ -74,7 +71,7 @@ public class PipelineSeguridadTests : IClassFixture<ApiFactory>
         return client.SendAsync(peticion);
     }
 
-    // ---------- Token válido ----------
+    // Token válido
 
     [Fact]
     public async Task TokenValido_UsuarioActivo_Entra()
@@ -102,7 +99,7 @@ public class PipelineSeguridadTests : IClassFixture<ApiFactory>
 
     private sealed record RespuestaLogin(string token);
 
-    // ---------- Validaciones de OnTokenValidated ----------
+    // Validaciones de OnTokenValidated
 
     [Fact]
     public async Task TokenDeUsuarioInactivo_Retorna401()
@@ -145,7 +142,7 @@ public class PipelineSeguridadTests : IClassFixture<ApiFactory>
             .Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    // ---------- Validaciones del JWT ----------
+    // Validaciones del JWT
 
     [Fact]
     public async Task TokenFirmadoConOtraClave_Retorna401()
@@ -182,7 +179,7 @@ public class PipelineSeguridadTests : IClassFixture<ApiFactory>
         (await Enviar(HttpMethod.Get, "/api/Proveedores/GetProveedores", token)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    // ---------- Permisos ----------
+    // Permisos
 
     [Fact]
     public async Task UsuarioSinPermiso_CrearUsuario_Retorna403()
@@ -275,7 +272,7 @@ public class PipelineSeguridadTests : IClassFixture<ApiFactory>
         estado.Should().NotBe(HttpStatusCode.Forbidden).And.NotBe(HttpStatusCode.Unauthorized);
     }
 
-    // ---------- Contraseña temporal: el servidor bloquea todo menos el cambio ----------
+    // Contraseña temporal: el servidor bloquea todo menos el cambio
 
     private void MarcarContrasenaTemporal(Usuarios u)
     {

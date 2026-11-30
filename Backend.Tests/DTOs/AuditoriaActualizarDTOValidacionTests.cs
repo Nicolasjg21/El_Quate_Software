@@ -5,10 +5,7 @@ using Xunit;
 
 namespace Backend.Tests.DTOs;
 
-/// <summary>
-/// Reglas de validación de AuditoriaActualizarDTO: cada regla se prueba en su borde (valor límite)
-/// y justo por fuera. Una prueba inválida verifica además que el error sea en ESE campo.
-/// </summary>
+/// <summary>Reglas de validación de AuditoriaActualizarDTO: cada regla se prueba en su borde y justo por fuera.</summary>
 public class AuditoriaActualizarDTOValidacionTests
 {
     private static AuditoriaActualizarDTO Valido() => new() { idAuditoria = 1, idUsuario = 1, tabla = "Productos", accion = "UPDATE", fecha = new DateTime(2026, 11, 5) };

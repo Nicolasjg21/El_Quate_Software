@@ -1,20 +1,6 @@
--- =============================================================================
 -- 008 · Combos surtidos (Fase 3)
--- Qué hace, en una sola transacción:
---   1. Mezcla: todos los grupos de 2 o más unidades permiten pedirse surtidos (3 y 3, 5 y 1...),
---      excepto el grupo "Smirnoff Ice (mismo sabor)", que en la carta es de un solo sabor.
---   2. Sustitutos: a cada grupo se le agregan como opción los productos ACTIVOS de la misma categoría
---      que sus opciones actuales, con precio igual o hasta 10 % mayor que su opción más barata.
---      Ejemplo: en "Cubetazo 6 Águila" ($5.000) entran Águila Light ($5.500), Poker, Andina...; no Stella.
---      Como ningún sustituto es más barato que la opción más barata, el precio "por separado"
---      de cada combo no cambia y la regla de precio sigue cumpliéndose.
---   3. Verifica y muestra lo agregado. Si algo no cuadra, deshace.
--- Modo:
---   'ENSAYO'     -> hace todo, muestra el resultado y DESHACE (ROLLBACK). Úselo primero.
---   'DEFINITIVO' -> hace todo y CONFIRMA (COMMIT).
--- Requisito: script 007 aplicado. Se puede ejecutar más de una vez (no duplica opciones).
--- Después, cada combo se puede ajustar a mano en Inventario > Combos > Editar.
--- =============================================================================
+-- Permite surtir los grupos de 2 o más unidades y agrega sustitutos de la misma categoría (hasta 10 % más caros).
+-- @Modo: 'ENSAYO' muestra el resultado y revierte; 'DEFINITIVO' confirma los cambios.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

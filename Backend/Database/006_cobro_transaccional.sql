@@ -1,24 +1,6 @@
--- =============================================================================
 -- 006 · Cobro en una sola transacción (Fase 2, punto 2.6)
--- Qué hace, en una sola transacción:
---   1. Revisa que ninguna cuenta tenga más de un comprobante. Si hay duplicados, los muestra y
---      no cambia nada (hay que decidir cuál se conserva antes de seguir).
---   2. Agrega a Comprobantes:
---        baseGravable decimal(10,2) NOT NULL DEFAULT 0     -> total sin el INC
---        impuesto     decimal(10,2) NOT NULL DEFAULT 0     -> INC incluido en el total
---        tasaImpuesto decimal(5,4)  NOT NULL DEFAULT 0.08  -> tarifa con que se emitió
---   3. Calcula las tres columnas para los comprobantes existentes, con la misma regla del sistema:
---        base = total / 1,08 redondeado a pesos (mitades hacia arriba); impuesto = total - base
---   4. Crea el índice único UX_Comprobantes_idCuenta: la base rechaza un segundo comprobante
---      para la misma cuenta, pase lo que pase en la aplicación.
---   5. Verifica todo; si algo no cuadra, deshace.
--- Modo:
---   'ENSAYO'     -> hace todo, muestra el resultado y DESHACE (ROLLBACK). Úselo primero.
---   'DEFINITIVO' -> hace todo y CONFIRMA (COMMIT).
--- ORDEN DE DESPLIEGUE: ejecute este script en DEFINITIVO ANTES de arrancar el backend nuevo
--- (el backend nuevo lee y escribe las columnas nuevas).
--- Requisito: respaldo .bacpac reciente. Base: ELQUATE (Azure SQL). Se puede ejecutar más de una vez.
--- =============================================================================
+-- Agrega a Comprobantes la base gravable y el INC, y crea el índice único por cuenta.
+-- @Modo: 'ENSAYO' muestra el resultado y revierte; 'DEFINITIVO' confirma los cambios.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

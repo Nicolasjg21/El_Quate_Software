@@ -13,10 +13,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// CuentasController.Cobrar: cada resultado del repositorio se traduce a su código HTTP, y el
-/// usuario que cobra sale siempre del token (nunca del cuerpo).
-/// </summary>
+/// <summary>Pruebas de CuentasController.Cobrar.</summary>
 public class CuentasCobrarTests
 {
     private readonly Mock<ICuentasRepository> repoMock = new();

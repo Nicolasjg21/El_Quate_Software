@@ -19,7 +19,7 @@ public class ConsultasEspecialesTests
 {
     private static ControllerContext Contexto() => new() { HttpContext = new DefaultHttpContext() };
 
-    // ---------- Mesas por estado ----------
+    // Mesas por estado
 
     [Theory]
     [InlineData("")]
@@ -75,7 +75,7 @@ public class ConsultasEspecialesTests
         repo.Verify(r => r.FiltrarMesas(filtro), Times.Once);
     }
 
-    // ---------- Cuentas por estado ----------
+    // Cuentas por estado
 
     [Fact]
     public async Task GetCuentas_ConEstado_PasaElFiltroAlRepositorio()
@@ -88,7 +88,7 @@ public class ConsultasEspecialesTests
         repo.Verify(r => r.GetCuentas("Abierta"), Times.Once);
     }
 
-    // ---------- Detalle de pedidos por cuenta ----------
+    // Detalle de pedidos por cuenta
 
     [Theory]
     [InlineData(0)]
@@ -113,7 +113,7 @@ public class ConsultasEspecialesTests
         repo.Verify(r => r.GetDetallePedidos(4), Times.Once);
     }
 
-    // ---------- Pedidos: filtro e historial ----------
+    // Pedidos: filtro e historial
 
     [Fact]
     public async Task FiltrarPedidos_ConFiltro_Retorna200()
@@ -138,7 +138,7 @@ public class ConsultasEspecialesTests
         (await sut.FiltrarHistorialPedidos(periodo)).Should().BeOfType<OkObjectResult>();
     }
 
-    // ---------- Compras: filtro e historial ----------
+    // Compras: filtro e historial
 
     [Fact]
     public async Task FiltrarCompras_ConFiltro_Retorna200()
@@ -163,7 +163,7 @@ public class ConsultasEspecialesTests
         (await sut.FiltrarHistorialCompras(periodo)).Should().BeOfType<OkObjectResult>();
     }
 
-    // ---------- Analíticas ----------
+    // Analíticas
 
     [Fact]
     public async Task ObtenerAnaliticasVentas_ConPeriodo_Retorna200ConLosTotales()

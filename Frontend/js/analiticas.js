@@ -1,15 +1,4 @@
-/**
- * @file analiticas.js
- * @description Módulo Ventas y Analíticas (requiere "auditorias.consultar").
- *   Indicadores del período (ventas, órdenes, ticket promedio, productos vendidos) con variación
- *   frente al período anterior equivalente, tendencia, consumo por categoría y producto, horas de
- *   mayor venta, métodos de pago y órdenes recientes. Exporta el resumen a CSV.
- *   Ventas = total cobrado en comprobantes (INC incluido); consumo = base sin INC.
- * @requires api-negocio.js, data.js, auth.js
- *
- * Endpoints: api/Analiticas/Ventas, api/Pedidos/Historial, api/Pedidos/filtrar,
- *            api/DetallePedidos/GetDetallePedidos, api/Productos/Filtrar, api/Productos/GetProductos
- */
+/** analiticas.js: Módulo Ventas y Analíticas (requiere "auditorias.consultar"). */
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -28,7 +17,7 @@
   let cargando = false;
   let solicitud = 0;
 
-  /* ---------- Utilidades de fecha y formato ---------- */
+  /* Utilidades de fecha y formato */
   const dia0 = (f) => { const d = new Date(f); d.setHours(0, 0, 0, 0); return d; };
   const dia24 = (f) => { const d = new Date(f); d.setHours(23, 59, 59, 0); return d; };
   const sumaDias = (f, n) => { const d = new Date(f); d.setDate(d.getDate() + n); return d; };
@@ -65,11 +54,7 @@
     if (!$("hasta").value) $("hasta").value = iso(new Date());
   }
 
-  /**
-   * Rango del período y su período de comparación (el tramo equivalente anterior).
-   * @param {string} clave hoy, semana, mes, ultimos30, anio, todos o personalizado.
-   * @returns {{desde:Date, hasta:Date, previo:Array<Date>|null, error?:string}}
-   */
+  /** Rango del período y su período de comparación (el tramo equivalente anterior). */
   function calcularRango(clave) {
     const ahora = new Date();
     const hoy0 = dia0(ahora);
@@ -129,10 +114,7 @@
     return `<article class="panel"><div class="estado estado--${tipo}"><span class="estado-icono">${icono}</span><p class="estado-titulo">${esc(texto)}</p></div></article>`;
   }
 
-  /**
-   * Consulta y dibuja el período seleccionado. Si llega una nueva solicitud mientras otra está en curso,
-   * la respuesta anterior se descarta.
-   */
+  /** Consulta y dibuja el período seleccionado. */
   async function refrescar() {
     if (cargando) { solicitud++; }
     const miSolicitud = ++solicitud;
@@ -223,10 +205,7 @@
     return "$ " + Math.round(n);
   }
 
-  /**
-   * Intervalos de la gráfica de tendencia según la duración del período:
-   * por hora (un día), por día (hasta 92 días) o por mes.
-   */
+  /** Intervalos de la gráfica de tendencia según la duración del período: por hora, por día o por mes. */
   function cubos(rango, clave) {
     const lista = [];
     const dias = Math.round((dia0(rango.hasta) - dia0(rango.desde)) / 86400000) + 1;
@@ -255,7 +234,7 @@
     return lista;
   }
 
-  /* ---------- Paneles ---------- */
+  /* Paneles */
   function panelTendencia(d) {
     const cs = cubos(d.rango, d.clave);
     cs.forEach((c) => { c.ventas = 0; c.ords = 0; });

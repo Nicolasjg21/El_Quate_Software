@@ -12,10 +12,7 @@ using Xunit;
 
 namespace Backend.Tests.Controllers;
 
-/// <summary>
-/// Pruebas unitarias (caja blanca) de CuentasController: cada acción CRUD y cada camino
-/// (éxito, id inválido, no existe, modelo inválido, fallo del repositorio, integridad 409 y error 500).
-/// </summary>
+/// <summary>Pruebas unitarias de CuentasController: cada acción CRUD y cada camino.</summary>
 public class CuentasControllerCrudTests
 {
     private readonly Mock<ICuentasRepository> repoMock = new();
@@ -29,7 +26,7 @@ public class CuentasControllerCrudTests
         };
     }
 
-    // ---------- GetCuentas ----------
+    // GetCuentas
 
     [Fact]
     public async Task GetCuentas_ConDatos_Retorna200()
@@ -61,7 +58,7 @@ public class CuentasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- GetCuentaById ----------
+    // GetCuentaById
 
     [Theory]
     [InlineData(0)]
@@ -104,7 +101,7 @@ public class CuentasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PostCuenta ----------
+    // PostCuenta
 
     [Fact]
     public async Task PostCuenta_DatosValidos_GuardaYRetorna200()
@@ -158,7 +155,7 @@ public class CuentasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- PutCuenta ----------
+    // PutCuenta
 
     [Fact]
     public async Task PutCuenta_DatosValidos_ActualizaYRetorna200()
@@ -237,7 +234,7 @@ public class CuentasControllerCrudTests
         resultado.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(500);
     }
 
-    // ---------- DeleteCuenta ----------
+    // DeleteCuenta
 
     [Fact]
     public async Task DeleteCuenta_Existe_EliminaYRetorna200()

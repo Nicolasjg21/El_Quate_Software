@@ -1,15 +1,6 @@
-/**
- * @file data.js
- * @description Utilidades compartidas: formato de moneda y fecha, escape de HTML y
- *   ventana de confirmación reutilizable.
- * @exports formatoCOP, horaActual, fechaHoy, esc, Confirmar
- */
+/** data.js: Utilidades compartidas: formato de moneda y fecha, escape de HTML y */
 
-/**
- * Formatea un valor en pesos colombianos, sin decimales: "$ 12.500".
- * @param {number} valor
- * @returns {string}
- */
+/** Formatea un valor en pesos colombianos, sin decimales: "$ 12.500". */
 function formatoCOP(valor) {
   return "$ " + Math.round(Number(valor) || 0).toLocaleString("es-CO");
 }
@@ -26,24 +17,14 @@ function fechaHoy() {
   return `${ahora.getDate()}/${ahora.getMonth() + 1}/${ahora.getFullYear()}`;
 }
 
-/**
- * Escapa texto para insertarlo como HTML. Todo dato proveniente del servidor debe pasar por aquí
- * antes de usarse con innerHTML.
- * @param {*} valor
- * @returns {string}
- */
+/** Escapa texto para insertarlo como HTML. */
 function esc(valor) {
   return String(valor === undefined || valor === null ? "" : valor)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-/**
- * Ventana de confirmación previa a crear, editar o eliminar.
- *   Confirmar.pedir({ titulo, mensaje, filas: [[etiqueta, valorHTML]], textoConfirmar, peligro }) -> Promise<boolean>
- *   Confirmar.cambios(antes, despues, etiquetas) -> filas con los campos modificados
- * "mensaje" y los valores de "filas" se insertan como HTML: deben venir escapados.
- */
+/** Ventana de confirmación previa a crear, editar o eliminar. */
 const Confirmar = (function () {
   let overlay = null, resolver = null;
 
@@ -90,13 +71,7 @@ const Confirmar = (function () {
     return new Promise((res) => { resolver = res; });
   }
 
-  /**
-   * Genera filas "antes → después" solo para los campos que cambiaron.
-   * @param {object} antes
-   * @param {object} despues
-   * @param {Object<string,string>} etiquetas Campo → etiqueta visible.
-   * @returns {Array<[string,string]>}
-   */
+  /** Genera filas "antes → después" solo para los campos que cambiaron. */
   function cambios(antes, despues, etiquetas) {
     const filas = [];
     Object.keys(etiquetas).forEach((k) => {

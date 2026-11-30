@@ -6,7 +6,7 @@ namespace ElQuateDePatty.Services
     {
         TokenResultado GenerarToken(Usuarios usuario);
 
-        /// <summary>Token nuevo para la misma sesión. Null si la sesión ya superó Jwt:SesionMaximaHoras.</summary>
+        /// <summary>Token nuevo para la misma sesión.</summary>
         TokenResultado? RenovarToken(Usuarios usuario, string idSesion, DateTime inicioSesionUtc);
     }
 }

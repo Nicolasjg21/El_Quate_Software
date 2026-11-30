@@ -1,14 +1,4 @@
-/**
- * @file inventario.js
- * @description Módulo Inventario: productos, stock y categorías.
- *   - Consulta: cualquier usuario autenticado.
- *   - Crear, editar, eliminar, ajustar stock y administrar categorías: requiere "inventario.gestionar".
- *   - Combos: todos los consultan; editar nombre y precio, y activarlos o desactivarlos, requiere "combos.gestionar".
- *   - El ajuste manual de stock se registra como movimiento AJUSTE en Kardex.
- *   - Un producto con movimientos o ventas no puede eliminarse; se marca como Inactivo para que no se venda.
- *   Precios y costos en pesos colombianos (COP), sin centavos.
- * @requires api-negocio.js, data.js, auth.js
- */
+/** inventario.js: Módulo Inventario: productos, stock y categorías. */
 
 /** Estado de la pantalla. */
 let productos = [];
@@ -78,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-/* ---------- Ventanas y avisos ---------- */
+/* Ventanas y avisos */
 function abrirModal(id) { $(id).classList.add("overlay--visible"); }
 function cerrarModal(id) { $(id).classList.remove("overlay--visible"); }
 
@@ -91,7 +81,7 @@ function mostrarToast(mensaje, esError) {
   mostrarToast._t = setTimeout(() => toast.classList.remove("toast--visible"), esError ? 4500 : 2500);
 }
 
-/* ---------- Carga ---------- */
+/* Carga */
 
 /** Carga productos, categorías y, con permiso de gestión, proveedores. */
 function cargarTodo() {
@@ -136,7 +126,7 @@ function poblarSelects() {
     proveedores.map((p) => `<option value="${p.idProveedor}">${esc(p.nombreProveedor || p.nombre || ("Proveedor " + p.idProveedor))}</option>`).join("");
 }
 
-/* ---------- Tabla e indicadores ---------- */
+/* Tabla e indicadores */
 
 /** Dibuja indicadores (valor del inventario, stock bajo, sin stock) y la tabla filtrada. */
 function renderInventario() {
@@ -196,14 +186,9 @@ function renderInventario() {
 /** Código visible del producto: PRD-0007. */
 const codigoProducto = (p) => "PRD-" + String(p.idProducto).padStart(4, "0");
 
-/* ---------- Validación ---------- */
+/* Validación */
 
-/**
- * Marca o desmarca el error de un campo.
- * @param {string} idCampo
- * @param {boolean} hayError
- * @param {string} [mensaje] Reemplaza el mensaje por defecto del campo.
- */
+/** Marca o desmarca el error de un campo. */
 function marcarError(idCampo, hayError, mensaje) {
   const el = $(idCampo);
   const campo = el.closest(".campo");
@@ -237,7 +222,7 @@ const MAX_INT = 2147483647;
 const esEntero = (v) => /^\d+$/.test(String(v).trim()) && Number(v) <= MAX_INT;
 const esDecimalValido = (v) => /^\d+$/.test(String(v).trim()) && Number(v) <= 99999999;
 
-/* ---------- Alta y edición ---------- */
+/* Alta y edición */
 function abrirAlta() {
   productoEditando = null;
   limpiarErrores();
@@ -270,10 +255,7 @@ function abrirEdicion(p) {
   $("input-nombre-producto").focus();
 }
 
-/**
- * Valida y guarda el producto. En la edición conserva el estado elegido (activo o inactivo)
- * y registra un AJUSTE en Kardex si cambia el stock.
- */
+/** Valida y guarda el producto. */
 async function guardarProducto() {
   if (guardando) return;
   if (!puedeGestionar()) { mostrarToast("No tiene permiso para modificar el inventario.", true); return; }
@@ -374,7 +356,7 @@ async function guardarProducto() {
   }
 }
 
-/* ---------- Eliminación ---------- */
+/* Eliminación */
 function abrirEliminar(p) {
   productoEliminando = p;
   $("texto-eliminar-producto").textContent =
@@ -405,9 +387,7 @@ async function confirmarEliminar() {
   }
 }
 
-/* ==================== Categorías ====================
-   Consulta para todos los usuarios; crear, renombrar y eliminar requiere "inventario.gestionar".
-   El Backend no permite eliminar una categoría con productos (409). */
+/* Categorías Consulta para todos los usuarios; crear, renombrar y eliminar requiere "inventario.gestionar". */
 let categoriaEditando = null;
 
 const productosDeCategoria = (idCategoria) => productos.filter((p) => p.idCategoria === idCategoria).length;
@@ -559,9 +539,7 @@ function manejarAccionCategoria(e) {
   else if (b.dataset.catEliminar) eliminarCategoriaConfirmada(Number(b.dataset.catEliminar));
 }
 
-/* ==================== Combos ====================
-   Consulta para todos los usuarios; editar nombre y precio y activar o desactivar requiere "combos.gestionar".
-   El Backend rechaza (400) un precio mayor que lo que cuestan sus productos por separado. */
+/* Combos Consulta para todos los usuarios; editar nombre y precio y activar o desactivar requiere "combos.gestionar". */
 let combosLista = [];
 let comboEditando = null;
 
@@ -653,10 +631,7 @@ async function guardarCombo(operacion, textoOk) {
   }
 }
 
-/* ==================== Editor de combos ====================
-   Crea un combo o cambia su nombre, precio y composición (grupos, unidades, si se puede surtir y
-   productos que se pueden elegir). El Backend valida todo de nuevo (ReglasCombo). Las ventas
-   anteriores no cambian: guardan su nombre, precio y productos. */
+/* Editor de combos Crea un combo o cambia su nombre, precio y composición. */
 let gruposEditor = [];
 let comboEnEditor = null;
 
@@ -804,4 +779,3 @@ async function guardarComboEditor() {
     guardando = false;
   }
 }
-

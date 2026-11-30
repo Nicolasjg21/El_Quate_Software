@@ -324,7 +324,6 @@ namespace ElQuateDePatty.Controllers
             }
         }
 
-
         [HttpPost("filtrar")]
         public async Task<IActionResult> FiltrarPedidos([FromBody] PedidoFiltroDTO filtro)
         {

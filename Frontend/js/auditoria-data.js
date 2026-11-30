@@ -1,14 +1,4 @@
-/**
- * @file auditoria-data.js
- * @description Datos del módulo Auditoría: consulta de registros y presentación en lenguaje natural.
- *   La base almacena códigos técnicos (INSERT, UPDATE, DELETE, LOGIN, LOGOUT) y nombres de tabla;
- *   este módulo los presenta como verbos en pasado (Creó, Modificó, Eliminó, Inició sesión, Cerró sesión),
- *   módulos y campos legibles.
- * @requires api-cliente.js, data.js
- *
- * Endpoints: api/Auditorias/GetAuditorias (requiere "auditorias.consultar"),
- *            api/Usuarios/GetUsuarios (opcional, para mostrar nombres en lugar de ids).
- */
+/** auditoria-data.js: Datos del módulo Auditoría: consulta de registros y presentación en lenguaje natural. */
 
 /** Códigos de acción almacenados en Auditorias.accion. */
 const AUDITORIA_ACCIONES = ["INSERT", "UPDATE", "DELETE", "LOGIN", "LOGOUT", "RESTABLECER_PASSWORD", "CAMBIAR_PASSWORD"];
@@ -93,10 +83,7 @@ function nombreRegistro(datos) {
   return "";
 }
 
-/**
- * Registro afectado, redactado para leerse junto a la acción: "Modificó" · "El producto «Limonada»".
- * @returns {string}
- */
+/** Registro afectado, redactado para leerse junto a la acción: "Modificó" · "El producto «Limonada»". */
 function descripcionAuditoria(accion, tabla, anteriores, nuevos) {
   if (accion === "LOGIN") return "Ingresó al sistema";
   if (accion === "LOGOUT") return "Salió del sistema";
@@ -109,10 +96,7 @@ function descripcionAuditoria(accion, tabla, anteriores, nuevos) {
 
 const pad2 = (n) => String(n).padStart(2, "0");
 
-/**
- * Fecha del Backend → "AAAA-MM-DDTHH:mm". Las fechas con zona horaria se convierten a hora local.
- * @returns {string} Cadena vacía si el registro no tiene fecha.
- */
+/** Fecha del Backend → "AAAA-MM-DDTHH:mm". */
 function fechaAuditoria(valor) {
   if (!valor) return "";
   const texto = String(valor);
@@ -123,7 +107,7 @@ function fechaAuditoria(valor) {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(texto) ? texto.slice(0, 16) : "";
 }
 
-/** datosAnteriores/datosNuevos (JSON) → pares clave/valor. Un texto que no es JSON se muestra tal cual. */
+/** datosAnteriores/datosNuevos (JSON) → pares clave/valor. */
 function datosAPares(texto) {
   if (texto === null || texto === undefined || texto === "") return undefined;
   try {

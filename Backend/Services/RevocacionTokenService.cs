@@ -2,10 +2,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace ElQuateDePatty.Services
 {
-    /// <summary>
-    /// Lista de sesiones revocadas (logout) en memoria del proceso.
-    /// Con más de una instancia debe sustituirse por una caché distribuida.
-    /// </summary>
+    /// <summary>Lista de sesiones revocadas (logout) en memoria del proceso.</summary>
     public sealed class RevocacionTokenService : IRevocacionTokenService
     {
         private readonly IMemoryCache cache;

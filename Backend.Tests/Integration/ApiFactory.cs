@@ -7,15 +7,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Backend.Tests.Integration;
 
-/// <summary>
-/// Levanta la API completa en memoria (TestServer) con una base EF InMemory.
-/// Requiere la línea "public partial class Program { }" al final de Backend/Program.cs.
-/// </summary>
+/// <summary>Levanta la API completa en memoria (TestServer) con una base EF InMemory.</summary>
 public class ApiFactory : WebApplicationFactory<Program>
 {
     public ApiFactory()
     {
-        // Program.cs se niega a arrancar sin estos tres valores. Son FALSOS, solo para pruebas.
+        // Program.cs se niega a arrancar sin estos tres valores.
         Environment.SetEnvironmentVariable("ConnectionStrings__SQLConnectionStrings", "Server=no-se-usa;Database=pruebas;");
         Environment.SetEnvironmentVariable("Jwt__Key", "clave-solo-para-pruebas-con-mas-de-32-bytes");
         Environment.SetEnvironmentVariable("Cors__AllowedOrigins__0", "http://localhost");

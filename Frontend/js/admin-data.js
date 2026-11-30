@@ -1,16 +1,4 @@
-/**
- * @file admin-data.js
- * @description Acceso a datos de Usuarios, Proveedores y Seguridad (roles y permisos).
- *   Cada operación de escritura registra su auditoría.
- * @requires api-cliente.js
- *
- * Endpoints:
- *   Usuarios      GetUsuarios, PostUsuarios, PutUsuarios/{id}, DeleteUsuarios/{id}, RestablecerPassword/{id}
- *                 (la auditoría de usuarios la escribe el servidor en la misma transacción)
- *   Proveedores   GetProveedores, PostProveedores, PutProveedores (id en el cuerpo), DeleteProveedores/{id}
- *   Catálogos     TipoDocumento/GetTipoDocumento, Roles/GetRoles
- *   Seguridad     Roles/PostRoles, RolesPermisos/PostRolesPermisos, RolesPermisos/DeleteRolesPermisos/{idRol}/{idPermiso}
- */
+/** admin-data.js: Acceso a datos de Usuarios, Proveedores y Seguridad (roles y permisos). */
 
 /** Catálogos cargados por cargarCatalogos(). */
 const TIPOS_DOCUMENTO = [];
@@ -32,12 +20,7 @@ function cargarCatalogos() {
 /** Extrae "data" de una respuesta de la API. */
 const datosDe = (respuesta) => (respuesta && respuesta.data) || null;
 
-/**
- * Usuarios. La contraseña solo se envía al crear; después cada usuario la cambia con CambiarPassword
- * y Soporte o la administradora la restablecen con una clave temporal. El servidor registra la
- * auditoría de cada operación en la misma transacción, por eso aquí no se llama a Api.auditar.
- * Cada usuario del listado trae "acciones" { editar, eliminar, restablecerPassword } calculadas por el servidor.
- */
+/** Usuarios. */
 const apiUsuarios = {
   listar() {
     return Api.lista("api/Usuarios/GetUsuarios");
@@ -52,7 +35,6 @@ const apiUsuarios = {
   eliminar(id) {
     return Api.del("api/Usuarios/DeleteUsuarios/" + id).then(() => true);
   },
-  /** @returns {Promise<{passwordTemporal:string, expiraEn:string}>} */
   restablecerPassword(id) {
     return Api.post("api/Usuarios/RestablecerPassword/" + id);
   }
@@ -83,10 +65,7 @@ const apiProveedores = {
   }
 };
 
-/**
- * Roles y permisos (requiere "seguridad.gestionar" en el Backend).
- * Los permisos se asignan por rol mediante la tabla RolesPermisos; no existen permisos por usuario.
- */
+/** Roles y permisos (requiere "seguridad.gestionar" en el Backend). */
 const apiSeguridad = {
   cargar() {
     return Promise.all([

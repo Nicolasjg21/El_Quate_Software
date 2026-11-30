@@ -22,47 +22,35 @@ namespace ElQuateDePatty.Repositories
                 .AsNoTracking()
                 .AsQueryable();
 
-            // -----------------------------------------
             // FILTRO POR FECHA DESDE
-            // -----------------------------------------
             if (filtro.fechaDesde.HasValue)
             {
                 comprobantes = comprobantes.Where(c =>
                     c.fecha >= filtro.fechaDesde.Value);
             }
 
-            // -----------------------------------------
             // FILTRO POR FECHA HASTA
-            // -----------------------------------------
             if (filtro.fechaHasta.HasValue)
             {
                 comprobantes = comprobantes.Where(c =>
                     c.fecha <= filtro.fechaHasta.Value);
             }
 
-            // -----------------------------------------
             // TOTAL DE VENTAS
-            // -----------------------------------------
             var totalVentas = await comprobantes.CountAsync();
 
-            // -----------------------------------------
             // TOTAL DE INGRESOS
-            // -----------------------------------------
             var totalIngresos =
                 await comprobantes
                     .Select(c => (decimal?)c.total)
                     .SumAsync() ?? 0;
 
-            // -----------------------------------------
             // PROMEDIO DE VENTA
-            // -----------------------------------------
             var promedioVenta = totalVentas > 0
                 ? totalIngresos / totalVentas
                 : 0;
 
-            // -----------------------------------------
             // TOTAL DE PRODUCTOS VENDIDOS
-            // -----------------------------------------
             var idsCuentas = comprobantes
                 .Select(c => c.idCuenta);
 

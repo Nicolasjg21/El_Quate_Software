@@ -6,10 +6,7 @@ namespace ElQuateDePatty.Mappers
 {
     public static class ComprobantesMapper
     {
-        /// <summary>
-        /// Comprobante a partir del DTO. La base gravable y el INC se calculan aquí desde el total,
-        /// nunca se reciben del cliente.
-        /// </summary>
+        /// <summary>Comprobante a partir del DTO.</summary>
         public static Comprobantes ToEntity(this ComprobanteCrearDTO dto)
         {
             var comprobante = new Comprobantes

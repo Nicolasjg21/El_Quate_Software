@@ -1,53 +1,34 @@
-/**
- * @file api-negocio.js
- * @description Capa de negocio sobre la API. El Backend expone operaciones por tabla y no
- *   encadena procesos; este módulo los orquesta en el orden correcto:
- *     Venta    Cuenta (Abierta) → Pedido (En curso) → DetallePedido + Kardex SALIDA
- *     Cobro    Comprobante → Cuenta (Cerrada) → Pedidos (Pagado) → Mesa (Libre)
- *     Compra   Compra → DetalleCompra por producto + Kardex ENTRADA
- *   El stock de un producto es el stockNuevo de su último movimiento en Kardex.
- *   Cada alta, cambio o baja registra su auditoría.
- * @requires api-cliente.js, auth.js
- * @exports window.Negocio
- */
- 
+/** api-negocio.js: Capa de negocio sobre la API. */
+
 (function () {
   "use strict";
- 
-  /**
-   * Impuesto Nacional al Consumo (INC) de bares y restaurantes. Los precios de la carta YA lo incluyen:
-   * el cliente paga exactamente la suma de los precios y el comprobante solo desglosa cuánto es impuesto.
-   * Los valores se manejan en pesos colombianos (COP).
-   */
+
+  /** Impuesto Nacional al Consumo (INC) de bares y restaurantes. */
   const INC = 0.08;
- 
+
   /** Valores de estado tal como se almacenan en Mesas.estado, Cuentas.estado y Pedidos.estadoPedido. */
   const ESTADO = {
     mesaLibre: "Libre", mesaOcupada: "Ocupada", mesaCerrando: "Cerrando", mesaInactiva: "Inactiva",
     cuentaAbierta: "Abierta", cuentaCerrada: "Cerrada",
     pedidoCurso: "En curso", pedidoPagado: "Pagado"
   };
- 
-  /* ---------- Utilidades ---------- */
+
+  /* Utilidades */
   const num = (v) => Number(v) || 0;
   const ahora = () => Api.fechaLocal();
   const norm = (t) => String(t === undefined || t === null ? "" : t)
     .normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   const falla = (status, mensaje) => ({ status, mensaje, errores: {} });
   const datos = (r) => (r && r.data) || null;
- 
+
   /** Id del usuario de la sesión; requerido por PedidoCrearDTO. */
   const idUsuarioActual = () => {
     const u = Auth.usuario();
     if (!u || !u.idUsuario) throw falla(401, "No fue posible identificar al usuario de la sesión.");
     return u.idUsuario;
   };
- 
-  /**
-   * Normaliza el estado de una mesa a: libre, ocupada, cerrando o inactiva (retirada del salón).
-   * @param {string} estado Valor almacenado.
-   * @returns {string}
-   */
+
+  /** Normaliza el estado de una mesa a: libre, ocupada, cerrando o inactiva (retirada del salón). */
   function claveEstadoMesa(estado) {
     const e = norm(estado);
     if (e.startsWith("ocup")) return "ocupada";
@@ -55,29 +36,17 @@
     if (e.startsWith("inac") || e.startsWith("retir")) return "inactiva";
     return "libre";
   }
- 
-  /**
-   * Totales de una cuenta con el INC incluido en los precios.
-   *   total = suma de los precios de carta (lo que paga el cliente; no se le suma nada)
-   *   base  = total / (1 + INC), redondeada al peso
-   *   inc   = total - base (así base + inc es siempre exactamente el total)
-   * @param {Array<{cantidad:number, precioUnitario:number}>} items
-   * @returns {{total:number, base:number, inc:number}}
-   */
+
+  /** Totales de una cuenta con el INC incluido: base = total / 1,08 redondeada al peso; inc = total - base. */
   function totales(items) {
     const total = items.reduce((a, i) => a + num(i.cantidad) * num(i.precioUnitario), 0);
     const base = Math.round(total / (1 + INC));
     return { total, base, inc: total - base };
   }
- 
-  /* ==================== Catálogos ==================== */
- 
-  /**
-   * Productos con stock, costo promedio, proveedor y categoría.
-   * Combina Productos/Filtrar (stock, costo, proveedor, nombre de categoría) con
-   * Productos/GetProductos (stock mínimo, estado e idCategoria), porque ninguno trae todos los datos.
-   * @returns {Promise<Array<object>>}
-   */
+
+  /* Catálogos */
+
+  /** Productos con stock, costo promedio, proveedor y categoría. */
   async function productos() {
     const [lista, detalle] = await Promise.all([
       Api.lista("api/Productos/Filtrar"),
@@ -102,43 +71,39 @@
       };
     });
   }
- 
+
   const categorias = () => Api.lista("api/Categorias/GetCategorias");
   const proveedores = () => Api.lista("api/Proveedores/GetProveedores");
   const metodosPago = () => Api.lista("api/MetodosPago/GetMetodosPago");
- 
+
   /** Categorías y métodos de pago. */
   async function crearCategoria(nombreCategoria) {
     const r = datos(await Api.post("api/Categorias/PostCategoria", { nombreCategoria }));
     Api.auditar("Categorias", "INSERT", null, { nombreCategoria });
     return r;
   }
- 
+
   async function actualizarCategoria(categoria, nombreCategoria) {
     await Api.put("api/Categorias/PutCategoria", { idCategoria: categoria.idCategoria, nombreCategoria });
     Api.auditar("Categorias", "UPDATE",
       { idCategoria: categoria.idCategoria, nombreCategoria: categoria.nombreCategoria },
       { idCategoria: categoria.idCategoria, nombreCategoria });
   }
- 
+
   async function eliminarCategoria(categoria) {
     await Api.del("api/Categorias/DeleteCategoria/" + categoria.idCategoria);
     Api.auditar("Categorias", "DELETE", { idCategoria: categoria.idCategoria, nombreCategoria: categoria.nombreCategoria }, null);
   }
- 
+
   async function crearMetodoPago(nombreMetodo) {
     const r = datos(await Api.post("api/MetodosPago/PostMetodosPago", { nombreMetodo }));
     Api.auditar("MetodosPago", "INSERT", null, { nombreMetodo });
     return r;
   }
- 
-  /* ==================== Kardex ==================== */
- 
-  /**
-   * Registra un movimiento de inventario (ENTRADA, SALIDA o AJUSTE). El Backend asigna el usuario,
-   * calcula el stock y el costo promedio ponderado.
-   * @param {number} [costoUnitario] Solo en una ENTRADA de compra: costo con que se recalcula el promedio.
-   */
+
+  /* Kardex */
+
+  /** Registra un movimiento de inventario (ENTRADA, SALIDA o AJUSTE). */
   function registrarKardex(idProducto, tipoMovimiento, cantidad, stockAnterior, stockNuevo, motivo, costoUnitario) {
     return Api.post("api/Kardex/PostKardex", {
       idProducto, tipoMovimiento, cantidad, stockAnterior, stockNuevo,
@@ -147,18 +112,11 @@
       costoUnitario: costoUnitario === undefined || costoUnitario === null ? null : Number(costoUnitario)
     });
   }
- 
-  /**
-   * Nombres de producto ya conocidos (se llenan con productos()). Permiten consultar el stock de
-   * un solo producto con Productos/Filtrar?nombre=..., en lugar de calcular el de todo el catálogo.
-   */
+
+  /** Nombres de producto ya conocidos (se llenan con productos()). */
   const nombresProducto = new Map();
- 
-  /**
-   * Fila actual de Productos/Filtrar para un producto (incluye stockActual).
-   * Consulta por nombre cuando se conoce; si no aparece, consulta el catálogo completo.
-   * @throws 404 si el producto ya no existe.
-   */
+
+  /** Fila actual de Productos/Filtrar para un producto (incluye stockActual). */
   async function stockServidor(idProducto) {
     const nombre = nombresProducto.get(idProducto);
     let p = null;
@@ -174,24 +132,14 @@
     nombresProducto.set(idProducto, p.nombreProducto || nombre || "");
     return p;
   }
- 
-  /**
-   * Registra una entrada (delta positivo) o una salida (delta negativo) de stock.
-   * El Backend calcula el stock anterior y el nuevo a partir del último movimiento del producto,
-   * atiende por turnos los movimientos simultáneos y rechaza con 409 una salida mayor al disponible.
-   * Los valores de stock enviados en el cuerpo se ignoran en el servidor.
-   * @param {number} idProducto
-   * @param {number} delta Positivo para entradas, negativo para salidas.
-   * @param {string} motivo
-   * @returns {Promise<number>} Stock resultante, tomado de la respuesta del Backend.
-   * @throws 409 si el stock disponible no alcanza.
-   */
+
+  /** Registra una entrada (delta positivo) o una salida (delta negativo) de stock. */
   async function moverStock(idProducto, delta, motivo, costoUnitario) {
     const r = await registrarKardex(idProducto, delta < 0 ? "SALIDA" : "ENTRADA", Math.abs(delta), 0, 0, motivo, delta > 0 ? costoUnitario : undefined);
     const movimiento = datos(r);
     return num(movimiento && movimiento.stockNuevo);
   }
- 
+
   /** Ajuste manual del stock a un valor exacto (movimiento AJUSTE). */
   async function ajustarStock(idProducto, stockObjetivo, motivo) {
     const p = await stockServidor(idProducto);
@@ -201,14 +149,10 @@
     Api.auditar("Inventario", "UPDATE", { idProducto, producto: p.nombreProducto, stock: anterior }, { idProducto, producto: p.nombreProducto, stock: stockObjetivo });
     return stockObjetivo;
   }
- 
-  /* ==================== Productos ==================== */
- 
-  /**
-   * Crea un producto. Si tiene stock inicial, lo registra como compra (cuando se indican proveedor y costo)
-   * o como entrada de Kardex.
-   * @returns {Promise<{producto:object, aviso:string[]}>} aviso: problemas no bloqueantes con el stock inicial.
-   */
+
+  /* Productos */
+
+  /** Crea un producto. */
   async function crearProducto(p) {
     const creado = datos(await Api.post("api/Productos/PostProductos", {
       nombreProducto: p.nombre, precioVenta: p.precio, cantidadMinima: p.stockMinimo,
@@ -218,7 +162,7 @@
     Api.auditar("Productos", "INSERT", null, {
       idProducto: creado.idProducto, nombreProducto: p.nombre, precioVenta: p.precio, cantidadMinima: p.stockMinimo, idCategoria: p.idCategoria
     });
- 
+
     const aviso = [];
     if (p.stockInicial > 0) {
       try {
@@ -237,7 +181,7 @@
     }
     return { producto: creado, aviso };
   }
- 
+
   /** Actualiza un producto conservando el estado indicado (activo o inactivo). */
   async function actualizarProducto(anterior, cambios) {
     const cuerpo = {
@@ -251,19 +195,16 @@
       { idProducto: anterior.idProducto, nombreProducto: cambios.nombre, precioVenta: cambios.precio, cantidadMinima: cambios.stockMinimo, idCategoria: cambios.idCategoria, estado: cambios.activo !== false });
     return r;
   }
- 
+
   async function eliminarProducto(producto) {
     await Api.del("api/Productos/DeleteProductos/" + producto.idProducto);
     Api.auditar("Productos", "DELETE", { idProducto: producto.idProducto, nombreProducto: producto.nombre, precioVenta: producto.precio }, null);
     return true;
   }
- 
-  /* ==================== Mesas, cuentas y pedidos ==================== */
- 
-  /**
-   * Mesas con su cuenta abierta, si la tienen.
-   * @returns {Promise<Array<{idMesa:number, numero:number, estado:string, estadoTexto:string, cuenta:object|null}>>}
-   */
+
+  /* Mesas, cuentas y pedidos */
+
+  /** Mesas con su cuenta abierta, si la tienen. */
   async function cargarMesas() {
     const [mesas, cuentas] = await Promise.all([
       Api.lista("api/Mesas/GetMesas"),
@@ -287,42 +228,27 @@
       })
       .sort((a, b) => a.numero - b.numero);
   }
- 
-  /**
-   * Estado que se muestra para una mesa. Una mesa solo está ocupada o cerrando si tiene una cuenta
-   * abierta con consumo; en cualquier otro caso está libre, aunque el estado guardado diga otra cosa.
-   * El consumo se toma de Cuentas.total, que se recalcula con cada cambio en la cuenta.
-   * @param {string} guardado Estado normalizado de Mesas.estado.
-   * @param {object|null} cuenta Cuenta abierta de la mesa.
-   * @returns {string} libre, ocupada, cerrando o inactiva.
-   */
+
+  /** Estado que se muestra para una mesa. */
   function estadoEfectivo(guardado, cuenta) {
     if (guardado === "inactiva") return "inactiva";
     if (!cuenta || num(cuenta.total) <= 0) return "libre";
     return guardado === "cerrando" ? "cerrando" : "ocupada";
   }
- 
-  /**
-   * Corrige en la base las mesas cuyo estado guardado no coincide con su cuenta
-   * (por ejemplo, "Ocupada" sin consumo). Solo pasa a "Libre"; nunca ocupa una mesa.
-   * @param {Array<object>} mesas Resultado de cargarMesas().
-   */
+
+  /** Corrige en la base las mesas cuyo estado guardado no coincide con su cuenta. */
   async function sincronizarEstadosMesas(mesas) {
     for (const m of mesas.filter((x) => x.desincronizada && x.estado === "libre")) {
       try { await cambiarEstadoMesa(m, ESTADO.mesaLibre); m.desincronizada = false; } catch (e) { /* se reintenta en la próxima carga */ }
     }
   }
- 
-  /**
-   * Detalle de la cuenta abierta de una mesa: pedidos, líneas y comprobantes emitidos.
-   * @returns {Promise<{cuenta:object, pedidos:Array, items:Array, comprobantes:Array}>}
-   */
+
+  /** Detalle de la cuenta abierta de una mesa: pedidos, líneas y comprobantes emitidos. */
   async function cargarDetalle(mesa) {
     const vacio = { cuenta: mesa.cuenta, pedidos: [], items: [], comprobantes: [], combos: [] };
     if (!mesa.cuenta) return vacio;
- 
-    // Ambas consultas son independientes: se lanzan en paralelo. Pedidos/filtrar es POST de
-    // solo lectura, por eso se marca como reintentable.
+
+    // Ambas consultas son independientes: se lanzan en paralelo.
     const [todos, detalles, combos] = await Promise.all([
       Api.solicitar("POST", "api/Pedidos/filtrar", { cuerpo: { numeroMesa: mesa.numero }, reintentable: true }),
       Api.lista("api/DetallePedidos/GetDetallePedidos", { idCuenta: mesa.cuenta.idCuenta }),
@@ -330,7 +256,7 @@
     ]);
     const pedidos = (Array.isArray(todos) ? todos : []).filter((p) => p.idCuenta === mesa.cuenta.idCuenta);
     if (!pedidos.length) return vacio;
- 
+
     const ids = new Set(pedidos.map((p) => p.idPedido));
     const comprobantes = (pedidos[0].cuenta && pedidos[0].cuenta.comprobantes) || [];
     return {
@@ -341,7 +267,7 @@
       combos: combos.map(comboVendido)
     };
   }
- 
+
   /** Línea de la cuenta. idPedidoCombo es null en las ventas sueltas. */
   function itemDeLinea(d) {
     return {
@@ -358,7 +284,7 @@
   function cuerpoMesa(mesa, estado) {
     return { idMesa: mesa.idMesa, numeroMesa: mesa.numero, estado };
   }
- 
+
   async function cambiarEstadoMesa(mesa, estado) {
     await Api.put("api/Mesas/PutMesa", cuerpoMesa(mesa, estado));
     const anterior = mesa.estadoTexto;
@@ -366,7 +292,7 @@
     mesa.estado = claveEstadoMesa(estado);
     Api.auditar("Mesas", "UPDATE", { numeroMesa: mesa.numero, estado: anterior }, { numeroMesa: mesa.numero, estado });
   }
- 
+
   /** Recalcula y guarda el total de la cuenta (precios de carta, INC incluido). */
   async function sincronizarCuenta(detalle) {
     const c = detalle.cuenta;
@@ -377,7 +303,7 @@
     });
     c.total = t.total;
   }
- 
+
   /** Abre la cuenta y el pedido de la mesa si aún no existen. */
   async function asegurarCuentaYPedido(mesa, detalle) {
     if (!mesa.cuenta) {
@@ -398,12 +324,8 @@
       Api.auditar("Pedidos", "INSERT", null, { idPedido: p.idPedido, idCuenta: p.idCuenta, numeroMesa: mesa.numero });
     }
   }
- 
-  /**
-   * Agrega una unidad de un producto a la mesa. El stock se descuenta primero;
-   * si el pedido no se registra, la unidad se devuelve al inventario.
-   * @returns {Promise<object>} Detalle actualizado; detalle.stock = { idProducto, stock } con el stock resultante.
-   */
+
+  /** Agrega una unidad de un producto a la mesa. */
   async function agregarProducto(mesa, detalle, producto) {
     nombresProducto.set(producto.idProducto, producto.nombre);
     const stock = await moverStock(producto.idProducto, -1, `Venta en Mesa ${mesa.numero}`);
@@ -438,7 +360,7 @@
       throw e;
     }
   }
- 
+
   /** Cambia en ±1 la cantidad de una línea; al llegar a cero la línea se elimina. */
   async function cambiarCantidad(mesa, detalle, idDetalle, delta) {
     const item = detalle.items.find((i) => i.idDetalle === idDetalle);
@@ -446,7 +368,7 @@
     if (item.idPedidoCombo) throw falla(409, "Esta línea es parte de un combo. Para cambiarla, quite el combo completo.");
     let stock = null;
     if (delta > 0) stock = await moverStock(item.idProducto, -delta, `Venta en Mesa ${mesa.numero}`);
- 
+
     try {
       const nueva = item.cantidad + delta;
       if (nueva <= 0) {
@@ -467,7 +389,7 @@
     detalle.stock = { idProducto: item.idProducto, stock };
     return detalle;
   }
- 
+
   /** Elimina una línea y devuelve su cantidad al inventario. */
   async function quitarItem(mesa, detalle, idDetalle) {
     const item = detalle.items.find((i) => i.idDetalle === idDetalle);
@@ -480,34 +402,23 @@
     detalle.stock = { idProducto: item.idProducto, stock };
     return detalle;
   }
- 
-  /** Una mesa que se queda sin productos vuelve a "Libre". La cuenta abierta se conserva y se reutiliza. */
+
+  /** Una mesa que se queda sin productos vuelve a "Libre". */
   async function liberarSiVacia(mesa, detalle) {
     if (!detalle.items.length && mesa.estado !== "libre") await cambiarEstadoMesa(mesa, ESTADO.mesaLibre);
   }
- 
+
   /** Cierra la cuenta para cobro: la mesa pasa a "Cerrando". */
   async function confirmarPago(mesa, detalle) {
     if (!detalle.items.length) throw falla(400, "La mesa no tiene productos para cobrar.");
     await Promise.all([sincronizarCuenta(detalle), cambiarEstadoMesa(mesa, ESTADO.mesaCerrando)]);
   }
- 
+
   async function reabrirCuenta(mesa) {
     await cambiarEstadoMesa(mesa, ESTADO.mesaOcupada);
   }
- 
-  /**
-   * Registra el pago con una sola petición: el servidor emite el comprobante (con base e INC),
-   * cierra la cuenta, marca los pedidos como pagados, libera la mesa y escribe la auditoría,
-   * todo en una transacción. Si algo falla, no queda nada a medias.
-   * <ul>
-   * <li>Envía el total que ve la pantalla: si la cuenta cambió mientras tanto, el servidor no cobra (409).</li>
-   * <li>Es reintentable: si la respuesta se pierde y se repite, el servidor responde 409
-   *     CUENTA_YA_COBRADA con el comprobante ya emitido, y se trata como cobro exitoso.</li>
-   * </ul>
-   * @param {number} idMetodo Método con el que pagó el cliente.
-   * @returns {Promise<{idComprobante:number|null, fechaApertura:string, fechaCierre:string, total:number, base:number, inc:number}>}
-   */
+
+  /** Registra el pago con una sola petición; el servidor lo procesa en una transacción. */
   async function cobrar(mesa, detalle, idMetodo) {
     if (!detalle.items.length || !detalle.cuenta) throw falla(400, "La mesa no tiene una cuenta con productos para cobrar.");
     if (!idMetodo) throw falla(400, "Seleccione un método de pago.");
@@ -549,36 +460,29 @@
     };
   }
 
-  /**
-   * Retira una mesa del salón (estado "Inactiva") sin borrarla. Se usa cuando la mesa tiene cuentas
-   * asociadas: la base no permite eliminarla para conservar el historial de ventas.
-   */
+  /** Retira una mesa del salón (estado "Inactiva") sin borrarla. */
   async function retirarMesa(mesa) {
     await cambiarEstadoMesa(mesa, ESTADO.mesaInactiva);
   }
- 
+
   async function reactivarMesa(mesa) {
     await cambiarEstadoMesa(mesa, ESTADO.mesaLibre);
   }
- 
+
   async function crearMesa(numeroMesa) {
     const r = datos(await Api.post("api/Mesas/PostMesa", { numeroMesa, estado: ESTADO.mesaLibre }));
     Api.auditar("Mesas", "INSERT", null, { numeroMesa, estado: ESTADO.mesaLibre });
     return r;
   }
- 
+
   async function eliminarMesa(mesa) {
     await Api.del("api/Mesas/DeleteMesa/" + mesa.idMesa);
     Api.auditar("Mesas", "DELETE", { numeroMesa: mesa.numero, estado: mesa.estadoTexto }, null);
   }
- 
-  /* ==================== Combos ==================== */
 
-  /**
-   * Combos con sus grupos y opciones.
-   * @param {boolean} [soloActivos] true para vender (solo activos).
-   * @returns {Promise<Array<{idCombo, nombre, precio, activo, precioSuelto, grupos:Array<{idGrupo, nombre, cantidad, mezcla, opciones:Array<{idProducto, nombre, precio, activo}>}>}>>}
-   */
+  /* Combos */
+
+  /** Combos con sus grupos y opciones. */
   async function combos(soloActivos) {
     const lista = await Api.lista("api/Combos/GetCombos", soloActivos ? { soloActivos: true } : undefined);
     return lista.map((c) => ({
@@ -591,13 +495,7 @@
     }));
   }
 
-  /**
-   * Indica si hay stock para armar el combo con el stock del catálogo local. Con mezcla, el stock
-   * sumado de las opciones debe cubrir la cantidad; sin mezcla, al menos una opción debe cubrirla.
-   * La comprobación definitiva la hace el servidor dentro de la transacción.
-   * @param {object} combo Resultado de combos().
-   * @param {Function} stockDe (idProducto) => stock.
-   */
+  /** Indica si hay stock para armar el combo con el stock del catálogo local. */
   function comboDisponible(combo, stockDe) {
     return combo.grupos.every((g) => {
       const activas = g.opciones.filter((o) => o.activo);
@@ -607,12 +505,7 @@
     });
   }
 
-  /**
-   * Vende un combo en la mesa. El servidor valida la elección, descuenta todos los componentes y
-   * registra las líneas con el precio repartido, en una transacción: si falta uno, no se vende nada.
-   * @param {Array<{idGrupo:number, items:Array<{idProducto:number, cantidad:number}>}>} elecciones
-   * @returns {Promise<object>} Detalle actualizado; detalle.stocks = [{idProducto, stock}].
-   */
+  /** Vende un combo en la mesa. */
   async function agregarCombo(mesa, detalle, combo, elecciones) {
     await asegurarCuentaYPedido(mesa, detalle);
     const r = datos(await Api.post("api/Combos/AgregarCombo", {
@@ -656,15 +549,12 @@
     return datos(await Api.put("api/Combos/CambiarEstado", { idCombo, estado }));
   }
 
-  /* ==================== Historial de órdenes ==================== */
- 
+  /* Historial de órdenes */
+
   /** Identificador visible de una orden: ORD-000123 (se basa en idCuenta). */
   const idOrden = (idCuenta) => "ORD-" + String(idCuenta).padStart(6, "0");
- 
-  /**
-   * Órdenes pagadas (cuentas con comprobante), agrupando los pedidos de cada cuenta.
-   * @returns {Promise<Array<object>>} Ordenadas de la más reciente a la más antigua.
-   */
+
+  /** Órdenes pagadas (cuentas con comprobante), agrupando los pedidos de cada cuenta. */
   async function ordenesPagadas() {
     const pedidos = await Api.solicitar("POST", "api/Pedidos/filtrar", { cuerpo: {} });
     const porCuenta = new Map();
@@ -693,12 +583,8 @@
     });
     return [...porCuenta.values()].sort((a, b) => String(b.fechaHora).localeCompare(String(a.fechaHora)));
   }
- 
-  /**
-   * Órdenes pagadas con sus líneas (producto, categoría, cantidad y precio), base e INC incluido.
-   * Base de los filtros y reportes de Historiales.
-   * @returns {Promise<{ordenes:Array<object>, productos:Array<object>}>}
-   */
+
+  /** Órdenes pagadas con sus líneas (producto, categoría, cantidad y precio), base e INC incluido. */
   async function ordenesConItems() {
     const [ordenes, detalles, prods] = await Promise.all([
       ordenesPagadas(),
@@ -728,7 +614,7 @@
     });
     return { ordenes, productos: prods };
   }
- 
+
   /** Líneas de una orden con el nombre de cada producto. */
   async function itemsOrden(orden, catalogo) {
     const [detalles, prods] = await Promise.all([
@@ -742,13 +628,13 @@
       cantidad: num(d.cantidad), precioUnitario: num(d.precioUnitario)
     }));
   }
- 
-  /* ==================== Compras ==================== */
- 
+
+  /* Compras */
+
   /** Identificador visible de una compra: CMP-000123. */
   const idCompraTexto = (id) => "CMP-" + String(id).padStart(6, "0");
- 
-  /** Compras con proveedor y líneas de detalle. Costos en COP, tal como los factura el proveedor. */
+
+  /** Compras con proveedor y líneas de detalle. */
   async function listarCompras() {
     const [compras, provs, detalles, prods] = await Promise.all([
       Api.lista("api/Compras/GetCompras"),
@@ -774,22 +660,16 @@
       };
     }).sort((a, b) => b.idCompra - a.idCompra);
   }
- 
-  /**
-   * Registra una compra con sus líneas y la entrada de stock de cada producto.
-   * Si falla alguna línea, se eliminan las ya creadas para no dejar la compra incompleta.
-   * @param {{idProveedor:number, fecha:string|null, items:Array<{idProducto:number, cantidad:number, costoUnitario:number}>}} datos
-   *   fecha: "AAAA-MM-DD" o null para usar el momento actual.
-   * @returns {Promise<{compra:object, aviso:string[]}>}
-   */
+
+  /** Registra una compra con sus líneas y la entrada de stock de cada producto. */
   async function crearCompra({ idProveedor, fecha, items }) {
     const total = items.reduce((a, i) => a + i.cantidad * i.costoUnitario, 0);
     const hora = ahora().split("T")[1];
     const fechaCompra = fecha ? `${fecha}T${hora}` : ahora();
- 
+
     const compra = datos(await Api.post("api/Compras/PostCompra", { idProveedor, fecha: fechaCompra, total }));
     if (!compra || !compra.idCompra) throw falla(500, "El servidor no devolvió la compra creada.");
- 
+
     const creados = [];
     try {
       for (const it of items) {
@@ -803,7 +683,7 @@
       try { await Api.del("api/Compras/DeleteCompra/" + compra.idCompra); } catch (_) {}
       throw e;
     }
- 
+
     const aviso = [];
     for (const it of items) {
       // La entrada lleva el costo de compra: el servidor recalcula el costo promedio ponderado.
@@ -813,9 +693,9 @@
     Api.auditar("Compras", "INSERT", null, { idCompra: compra.idCompra, idProveedor, total, productos: items.length });
     return { compra, aviso };
   }
- 
-  /* ==================== Analíticas ==================== */
- 
+
+  /* Analíticas */
+
   /** Indicadores de venta del período (Analiticas/Ventas). */
   function ventas(desde, hasta) {
     return Api.get("api/Analiticas/Ventas", { fechaDesde: desde || undefined, fechaHasta: hasta || undefined })
@@ -827,8 +707,8 @@
         };
       });
   }
- 
-  /** Consumo por producto y por categoría de los pedidos pagados del período (precios de carta, INC incluido). */
+
+  /** Consumo por producto y por categoría de los pedidos pagados del período. */
   async function consumoPeriodo(desde, hasta) {
     const [hist, detalles, prods] = await Promise.all([
       Api.get("api/Pedidos/Historial", { fechaDesde: desde || undefined, fechaHasta: hasta || undefined }).then((r) => (r && r.data) || []),
@@ -854,7 +734,7 @@
       pedidos: hist.filter((p) => pagados.has(p.idPedido))
     };
   }
- 
+
   /** API pública de la capa de negocio. */
   window.Negocio = {
     INC, ESTADO, norm, totales, claveEstadoMesa,

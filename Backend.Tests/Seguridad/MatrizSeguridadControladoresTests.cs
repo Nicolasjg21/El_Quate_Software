@@ -9,10 +9,7 @@ using Xunit;
 
 namespace Backend.Tests.Seguridad;
 
-/// <summary>
-/// Matriz de seguridad (caja blanca por inspección): qué protección declara cada controlador y acción.
-/// Si alguien borra un [Authorize] o un [RequierePermiso] por error, estas pruebas se ponen en rojo.
-/// </summary>
+/// <summary>Matriz de seguridad (caja blanca por inspección): qué protección declara cada controlador y acción.</summary>
 public class MatrizSeguridadControladoresTests
 {
     private static readonly Type[] controladores = typeof(ProveedoresController).Assembly.GetTypes()
@@ -123,10 +120,7 @@ public class MatrizSeguridadControladoresTests
         atributo!.Policy.Should().Be(PoliticasAutorizacion.Permiso(permiso));
     }
 
-    /// <summary>
-    /// La atención del salón queda abierta a cualquier rol con sesión: si alguien les pone un permiso
-    /// por error, el mesero deja de poder tomar pedidos.
-    /// </summary>
+    /// <summary>Las acciones de atención del salón no exigen permiso adicional.</summary>
     [Theory]
     [InlineData(typeof(CuentasController), "PostCuenta")]
     [InlineData(typeof(CuentasController), "PutCuenta")]
@@ -146,10 +140,7 @@ public class MatrizSeguridadControladoresTests
         controlador.GetMethod(accion)!.GetCustomAttribute<RequierePermisoAttribute>().Should().BeNull();
     }
 
-    /// <summary>
-    /// Con una contraseña temporal pendiente solo se permiten estas cuatro acciones. Si alguien marca
-    /// otra por error, un usuario con clave temporal podría operar sin haberla cambiado.
-    /// </summary>
+    /// <summary>Con una contraseña temporal pendiente solo se permiten estas cuatro acciones.</summary>
     [Fact]
     public void ContrasenaTemporal_SoloEstasAccionesSePermitenAntesDeCambiarla()
     {

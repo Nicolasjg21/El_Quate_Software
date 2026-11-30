@@ -1,8 +1,4 @@
-/**
- * @file admin-ui.js
- * @description Componentes de interfaz compartidos por las pantallas de administración
- *   (Usuarios, Proveedores, Auditoría): iconos, ventanas modales, avisos y errores de formulario.
- */
+/** admin-ui.js: Componentes de interfaz compartidos por las pantallas de administración */
 
 const ICONO_EDITAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`;
 const ICONO_ELIMINAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>`;
@@ -32,10 +28,6 @@ function conectarCierreModales() {
   });
 }
 
-/**
- * @param {string} mensaje
- * @param {"error"} [tipo]
- */
 function mostrarToast(mensaje, tipo) {
   const toast = document.getElementById("toast");
   toast.textContent = mensaje;

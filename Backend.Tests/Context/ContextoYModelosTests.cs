@@ -7,11 +7,7 @@ using Xunit;
 
 namespace Backend.Tests.Context;
 
-/// <summary>
-/// ElQuateDePattyContext y los modelos: la configuración de EF Core (Fluent API + DataAnnotations)
-/// que define tablas, llaves, relaciones, precisión de dinero y longitudes. Los modelos no tienen
-/// lógica propia: lo que se prueba de ellos es cómo quedan mapeados a la base de datos.
-/// </summary>
+/// <summary>Pruebas de la configuración de EF Core: tablas, llaves, relaciones y precisión.</summary>
 public class ContextoYModelosTests
 {
     private static IModel Modelo()

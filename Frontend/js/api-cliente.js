@@ -1,15 +1,4 @@
-/**
- * @file api-cliente.js
- * @description Cliente HTTP del Frontend. Centraliza todas las llamadas a la API:
- *   agrega la URL base, el token Bearer y los encabezados JSON, interpreta las respuestas
- *   { statusCode, message, data, errors } y normaliza los errores.
- * @requires config.js
- * @exports window.Api
- *
- * Toda petición rechazada entrega { status, mensaje, errores, cuerpo }, donde status 0
- * indica falta de conexión o tiempo agotado. Un 401 en una ruta protegida cierra la sesión.
- * Las consultas se reintentan ante fallos transitorios y las esperas largas muestran un aviso.
- */
+/** api-cliente.js: Cliente HTTP del Frontend. */
 
 (function () {
   "use strict";
@@ -32,12 +21,7 @@
     return MENSAJES[status] || (status >= 500 ? MENSAJES[500] : "No fue posible completar la operación.");
   }
 
-  /**
-   * Convierte los errores de validación del Backend a { campo: [mensajes] }.
-   * Acepta el formato de ValidationProblemDetails y el de ModelState.
-   * @param {object} errors Objeto "errors" de la respuesta.
-   * @returns {Object<string, string[]>}
-   */
+  /** Convierte los errores de validación del Backend a { campo: [mensajes] }. */
   function aplanarErrores(errors) {
     const salida = {};
     if (!errors || typeof errors !== "object") return salida;
@@ -53,12 +37,7 @@
     return salida;
   }
 
-  /**
-   * Construye la URL absoluta de un endpoint. Omite los parámetros vacíos.
-   * @param {string} ruta Ruta relativa, por ejemplo "api/Usuarios/GetUsuarios".
-   * @param {object} [query] Parámetros de la cadena de consulta.
-   * @returns {string}
-   */
+  /** Construye la URL absoluta de un endpoint. */
   function construirUrl(ruta, query) {
     let url = base + "/" + String(ruta).replace(/^\/+/, "");
     if (query) {
@@ -73,9 +52,7 @@
     return url;
   }
 
-  /* ---------- Aviso de conexión lenta ----------
-     Mientras alguna petición supere AVISO_LENTO_MS sin respuesta se muestra una franja
-     informativa. Cubre la reanudación de la base de datos en la primera conexión del día. */
+  /* Aviso de conexión lenta Mientras alguna petición supere AVISO_LENTO_MS sin respuesta se muestra una franja informativa. */
   let pendientesLentas = 0;
   let franja = null;
 
@@ -109,22 +86,7 @@
 
   const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /**
-   * Ejecuta una petición a la API.
-   * Las consultas (GET) y las peticiones marcadas como reintentables se repiten automáticamente
-   * cuando no hubo respuesta o el servidor respondió 5xx. Las escrituras no se repiten, porque el
-   * servidor pudo haberlas aplicado aunque la respuesta no llegara.
-   * @param {string} metodo GET, POST, PUT o DELETE.
-   * @param {string} ruta Ruta relativa del endpoint.
-   * @param {object} [opciones]
-   * @param {object} [opciones.cuerpo] Cuerpo a enviar como JSON.
-   * @param {object} [opciones.query] Parámetros de consulta.
-   * @param {boolean} [opciones.publico] true para no enviar el token (por ejemplo, Login).
-   * @param {number} [opciones.timeout] Espera máxima en milisegundos (por defecto TIMEOUT_MS).
-   * @param {boolean} [opciones.reintentable] true para reintentar una petición que no es GET.
-   * @returns {Promise<object|null>} Cuerpo de la respuesta.
-   * @throws {{status:number, mensaje:string, errores:object, cuerpo:object}}
-   */
+  /** Ejecuta una petición a la API. */
   async function solicitar(metodo, ruta, opciones) {
     const op = opciones || {};
     const reintentos = (metodo === "GET" || op.reintentable)
@@ -203,11 +165,7 @@
     throw { status, mensaje, errores, cuerpo };
   }
 
-  /**
-   * GET que devuelve el arreglo "data". Un 404 de listado se interpreta como lista vacía,
-   * porque la API responde 404 cuando no hay registros.
-   * @returns {Promise<Array>}
-   */
+  /** GET que devuelve el arreglo "data". */
   async function lista(ruta, query) {
     try {
       const r = await solicitar("GET", ruta, { query });
@@ -218,11 +176,7 @@
     }
   }
 
-  /**
-   * Fecha y hora local en formato "AAAA-MM-DDTHH:mm:ss" (sin zona horaria), el formato que almacena el Backend.
-   * @param {Date} [d] Fecha a formatear; por defecto, el momento actual.
-   * @returns {string}
-   */
+  /** Fecha y hora local en formato "AAAA-MM-DDTHH:mm:ss", el formato que almacena el Backend. */
   function fechaLocal(d) {
     const f = d || new Date();
     const p = (n) => String(n).padStart(2, "0");
@@ -235,11 +189,7 @@
   const MAX_DATOS = 20000;
   const CLAVE_SENSIBLE = /pass|token|contrase|secret|hash|clave/i;
 
-  /**
-   * Copia profunda de un objeto sin las claves sensibles (contraseñas, tokens, hashes).
-   * @param {*} valor
-   * @returns {*}
-   */
+  /** Copia profunda de un objeto sin las claves sensibles (contraseñas, tokens, hashes). */
   function sinSensibles(valor) {
     if (Array.isArray(valor)) return valor.map(sinSensibles);
     if (valor && typeof valor === "object") {
@@ -250,12 +200,7 @@
     return valor;
   }
 
-  /**
-   * Serializa los datos de auditoría respetando el máximo de 20 000 caracteres.
-   * Si se excede, conserva solo los campos simples y marca el resultado con _recortado.
-   * @param {object} o
-   * @returns {string|undefined}
-   */
+  /** Serializa los datos de auditoría respetando el máximo de 20 000 caracteres. */
   function serializarDatos(o) {
     if (!o || typeof o !== "object") return undefined;
     const limpio = sinSensibles(o);
@@ -271,14 +216,7 @@
     return texto.length <= MAX_DATOS ? texto : JSON.stringify({ _recortado: true });
   }
 
-  /**
-   * Registra un evento en Auditorias. El Backend asigna el usuario (desde el token) y la fecha.
-   * Nunca lanza error: un fallo de auditoría no debe interrumpir la operación principal.
-   * @param {string} tabla Tabla o módulo afectado.
-   * @param {string} accion INSERT, UPDATE, DELETE, LOGIN o LOGOUT.
-   * @param {object|null} antes Estado anterior del registro.
-   * @param {object|null} despues Estado nuevo del registro.
-   */
+  /** Registra un evento en Auditorias. */
   async function auditar(tabla, accion, antes, despues) {
     try {
       await solicitar("POST", "api/Auditorias/PostAuditoria", {

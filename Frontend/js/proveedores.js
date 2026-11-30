@@ -1,12 +1,4 @@
-/**
- * @file proveedores.js
- * @description Módulo Proveedores.
- *   - Consulta: cualquier usuario autenticado.
- *   - Crear, editar y eliminar: requiere "inventario.gestionar"; sin permisos cargados, las acciones permanecen ocultas.
- *   - El Backend admite nombres repetidos; la interfaz pide confirmación antes de guardarlos.
- *   - Un proveedor con compras asociadas no puede eliminarse (409).
- * @requires admin-data.js, admin-ui.js, data.js, auth.js
- */
+/** proveedores.js: Módulo Proveedores. */
 
 /** Límites de ProveedorCrearDTO. */
 const MAX_NOMBRE = 200;
@@ -53,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /** Permiso de escritura sobre proveedores. */
 const puedeGestionar = () => Auth.permisosCargados && Auth.tiene("inventario.gestionar");
 
-/* ---------- Consulta ---------- */
+/* Consulta */
 function cargarProveedores() {
   $("tabla-proveedores").innerHTML = filaMensaje("Cargando proveedores...");
   apiProveedores.listar()
@@ -109,7 +101,7 @@ function filaProveedor(p) {
     </tr>`;
 }
 
-/* ---------- Formulario ---------- */
+/* Formulario */
 function vaciarFormulario() {
   ["p-nombre", "p-telefono", "p-direccion"].forEach(id => { $(id).value = ""; });
   limpiarErrores($("form-proveedor"));
@@ -171,9 +163,9 @@ function leerFormulario() {
   };
 }
 
-/* ---------- Alta y edición ---------- */
+/* Alta y edición */
 
-/** Guarda el proveedor. Si el nombre ya existe, pide confirmación (al editar, la advertencia se incluye en el resumen). */
+/** Guarda el proveedor. */
 async function guardarProveedor() {
   if (!validarFormulario()) return;
   const btn = $("btn-guardar-proveedor");
@@ -235,7 +227,7 @@ async function guardarProveedor() {
     .finally(() => liberarBoton(btn));
 }
 
-/* ---------- Eliminación ---------- */
+/* Eliminación */
 function abrirEliminar(id) {
   const p = proveedores.find(x => x.idProveedor === id);
   if (!p) return;

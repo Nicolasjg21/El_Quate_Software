@@ -1,9 +1,6 @@
 namespace ElQuateDePatty.DTOs.Usuarios
 {
-    /// <summary>
-    /// Usuario del listado con las acciones que el usuario de la sesión puede hacer sobre él.
-    /// Las calcula el servidor con ReglasUsuarios: la pantalla no repite las reglas.
-    /// </summary>
+    /// <summary>Usuario del listado con las acciones que el usuario de la sesión puede hacer sobre él.</summary>
     public class UsuarioConAccionesDTO : UsuarioRespuestaDTO
     {
         public AccionesUsuarioDTO acciones { get; set; } = new();

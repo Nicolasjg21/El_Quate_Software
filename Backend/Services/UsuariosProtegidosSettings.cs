@@ -1,10 +1,6 @@
 namespace ElQuateDePatty.Services
 {
-    /// <summary>
-    /// Cuentas con protección especial (sección "UsuariosProtegidos" de la configuración).
-    /// Soporte técnico no lo modifica nadie; la administradora principal solo la modifica Soporte técnico.
-    /// Ambos son los únicos que eliminan usuarios, restablecen contraseñas y asignan el rol de administrador.
-    /// </summary>
+    /// <summary>Cuentas con protección especial (sección "UsuariosProtegidos" de la configuración).</summary>
     public sealed class UsuariosProtegidosSettings
     {
         public const string nombreSeccion = "UsuariosProtegidos";

@@ -27,7 +27,7 @@ public class ReglasComboTests
     private static EleccionGrupo G(int idGrupo, params (int idProducto, int cantidad)[] items) =>
         new(idGrupo, items.Select(i => new EleccionItem(i.idProducto, i.cantidad)).ToList());
 
-    // ---------- Precio ----------
+    // Precio
 
     [Fact]
     public void PrecioSuelto_UsaLaOpcionMasBarataDeCadaGrupo()
@@ -47,7 +47,7 @@ public class ReglasComboTests
         (error == null).Should().Be(valido);
     }
 
-    // ---------- Estructura ----------
+    // Estructura
 
     [Fact]
     public void ValidarEstructura_ComboCorrecto_EsValido()
@@ -99,7 +99,7 @@ public class ReglasComboTests
         ReglasCombo.ValidarEstructura(combo, precios).Should().NotBeNull();
     }
 
-    // ---------- Elección del cliente ----------
+    // Elección del cliente
 
     [Fact]
     public void ValidarEleccion_Correcta_DevuelveLosProductosADescontar()

@@ -52,10 +52,7 @@ namespace ElQuateDePatty.Mappers
             };
         }
 
-        /// <summary>
-        /// Datos del usuario para Auditorias.datosAnteriores/datosNuevos. Nunca incluye el hash ni
-        /// contraseñas. En una alta el id aún no existe y se omite (el correo, único, lo identifica).
-        /// </summary>
+        /// <summary>Datos del usuario para Auditorias.datosAnteriores/datosNuevos.</summary>
         public static string ToAuditoria(this Usuarios u)
         {
             var datos = new Dictionary<string, object?>();
