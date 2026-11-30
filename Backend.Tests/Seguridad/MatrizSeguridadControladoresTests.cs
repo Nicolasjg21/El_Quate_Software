@@ -26,9 +26,9 @@ public class MatrizSeguridadControladoresTests
     }
 
     [Fact]
-    public void Api_Tiene20Controladores()
+    public void Api_Tiene21Controladores()
     {
-        controladores.Should().HaveCount(20);
+        controladores.Should().HaveCount(21);
     }
 
     [Theory]
@@ -111,6 +111,9 @@ public class MatrizSeguridadControladoresTests
     [InlineData(typeof(TipoDocumentoController), "PutTipoDocumento", PermisosSistema.seguridadGestionar)]
     [InlineData(typeof(TipoDocumentoController), "DeleteTipoDocumento", PermisosSistema.seguridadGestionar)]
     [InlineData(typeof(MesasController), "PostMesa", PermisosSistema.mesasGestionar)]
+    [InlineData(typeof(CombosController), "PostCombo", PermisosSistema.combosGestionar)]
+    [InlineData(typeof(CombosController), "PutCombo", PermisosSistema.combosGestionar)]
+    [InlineData(typeof(CombosController), "CambiarEstado", PermisosSistema.combosGestionar)]
     [InlineData(typeof(MesasController), "DeleteMesa", PermisosSistema.mesasGestionar)]
     public void AccionSensible_ExigeSuPermiso(Type controlador, string accion, string permiso)
     {
@@ -135,6 +138,9 @@ public class MatrizSeguridadControladoresTests
     [InlineData(typeof(MesasController), "PutMesa")]
     [InlineData(typeof(KardexController), "PostKardex")]
     [InlineData(typeof(AuditoriasController), "PostAuditoria")]
+    [InlineData(typeof(CombosController), "AgregarCombo")]
+    [InlineData(typeof(CombosController), "QuitarCombo")]
+    [InlineData(typeof(CombosController), "GetCombos")]
     public void AccionDeAtencion_NoExigePermisoAdicional(Type controlador, string accion)
     {
         controlador.GetMethod(accion)!.GetCustomAttribute<RequierePermisoAttribute>().Should().BeNull();

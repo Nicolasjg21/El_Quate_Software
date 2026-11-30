@@ -177,6 +177,15 @@ namespace ElQuateDePatty.Controllers
                     });
                 }
 
+                // Las líneas de un combo llevan su parte del precio del combo: no se editan sueltas.
+                if (existente.idPedidoCombo != null)
+                    return Conflict(new
+                    {
+                        statusCode = 409,
+                        codigo = "LINEA_DE_COMBO",
+                        message = "Esta línea es parte de un combo. Para cambiarla, quite el combo completo."
+                    });
+
                 existente.idPedido = detallePedidos.idPedido;
                 existente.idProducto = detallePedidos.idProducto;
                 existente.cantidad = detallePedidos.cantidad;
@@ -239,6 +248,14 @@ namespace ElQuateDePatty.Controllers
 
                 if (detalle == null)
                     return NotFound(new { statusCode = 404, message = "El detalle de pedido que se desea eliminar no existe." });
+
+                if (detalle.idPedidoCombo != null)
+                    return Conflict(new
+                    {
+                        statusCode = 409,
+                        codigo = "LINEA_DE_COMBO",
+                        message = "Esta línea es parte de un combo. Para quitarla, quite el combo completo."
+                    });
 
                 var response = await detallePedidosRepository.DeleteDetallePedidos(detalle);
 

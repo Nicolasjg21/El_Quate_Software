@@ -11,5 +11,8 @@ namespace ElQuateDePatty.DTOs.DetallePedidos
         public int cantidad { get; set; }
 
         public decimal precioUnitario { get; set; }
+
+        /// <summary>Combo vendido al que pertenece la línea; null en las ventas sueltas.</summary>
+        public int? idPedidoCombo { get; set; }
     }
 }

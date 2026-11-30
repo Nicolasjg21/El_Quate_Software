@@ -24,7 +24,8 @@ namespace ElQuateDePatty.Mappers
                 idPedido = entidad.idPedido,
                 idProducto = entidad.idProducto,
                 cantidad = entidad.cantidad,
-                precioUnitario = entidad.precioUnitario
+                precioUnitario = entidad.precioUnitario,
+                idPedidoCombo = entidad.idPedidoCombo
             };
         }
 
